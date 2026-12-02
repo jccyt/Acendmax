@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Nutrition and hydration</title>
+  <meta name="description" content="Private TDEE calculator, high-protein macro targets, animated hydration tracker and fast food logging, synced with your health check-ins." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: { ink: '#191d18', paper: '#fbfcf6', sheet: '#f5f6ef', cobalt: '#2548c8', persimmon: '#cf4b2e' },
+        fontFamily: { sans: ['Archivo', 'system-ui', 'sans-serif'], serif: ['"Instrument Serif"', 'Georgia', 'serif'], mono: ['Archivo', 'ui-sans-serif', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <header class="page-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Nutrition and water</div>
+          <h1 class="page-title">Nutrition and hydration</h1>
+          <p class="page-sub">A high-protein target built from your body weight, activity and goal. Water is calculated at 35 ml per kg and updates automatically when your weight changes.</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-emerald"><i data-lucide="calculator"></i> Mifflin–St Jeor</span>
+          <a class="btn btn-outline btn-sm" href="./health.html"><i data-lucide="scale"></i> Update weight</a>
+        </div>
+      </header>
+
+      <!-- TDEE setup -->
+      <section class="panel panel-pad" aria-labelledby="setupTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="sliders-horizontal"></i> <span id="setupTitle">Smart target calculator</span></div>
+            <div class="panel-desc">Inputs feed the same profile used by Health — change weight there and targets update here.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="setupToggle" aria-expanded="true" aria-controls="setupBody">
+            <span id="setupToggleText">Hide setup</span> <i data-lucide="chevron-up" id="setupChevron"></i>
+          </button>
+        </div>
+
+        <div id="setupBody">
+          <div class="tdee-hero" style="margin-bottom:14px">
+            <div class="tdee-cell"><div class="k">BMR</div><div class="v"><span id="bmrValue">—</span> <small>kcal</small></div></div>
+            <div class="tdee-cell"><div class="k">Maintenance</div><div class="v"><span id="tdeeValue">—</span> <small>kcal</small></div></div>
+            <div class="tdee-cell"><div class="k">Daily target</div><div class="v"><span id="targetValue">—</span> <small>kcal</small></div></div>
+          </div>
+
+          <form id="tdeeForm">
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label class="label" for="profileGender">Sex (for BMR equation)</label>
+                <select class="select" id="profileGender">
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other / average</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="label" for="profileAge">Age</label>
+                <div class="input-suffix"><input class="input num" type="number" id="profileAge" min="13" max="100" step="1" required /><span class="suffix">yrs</span></div>
+              </div>
+              <div class="field">
+                <label class="label" for="profileHeight">Height</label>
+                <div class="input-suffix"><input class="input num" type="number" id="profileHeight" min="120" max="250" step="1" required /><span class="suffix">cm</span></div>
+              </div>
+              <div class="field">
+                <label class="label" for="profileWeight">Body weight</label>
+                <div class="input-suffix"><input class="input num" type="number" id="profileWeight" min="25" max="400" step="0.1" required /><span class="suffix">kg</span></div>
+              </div>
+              <div class="field">
+                <label class="label" for="profileActivity">Activity</label>
+                <select class="select" id="profileActivity"></select>
+              </div>
+              <div class="field">
+                <label class="label" for="profileGoal">Goal</label>
+                <select class="select" id="profileGoal"></select>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3" style="margin-top:14px">
+              <p class="tiny" id="setupHint">Targets are estimates. Adjust by ±150 kcal after two weeks based on the weight trend.</p>
+              <button class="btn btn-primary" type="submit"><i data-lucide="sparkles"></i> Recalculate targets</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Hydration -->
+      <section class="panel panel-pad" aria-labelledby="waterTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="droplets"></i> <span id="waterTitle">Hydration command</span></div>
+            <div class="panel-desc" id="waterDesc">Weight × 35 ml, spread across the day.</div>
+          </div>
+          <span class="badge badge-cyan" id="waterBadge"><span class="dot-live"></span> 0%</span>
+        </div>
+
+        <div class="water-module">
+          <div class="water-gauge" id="waterGauge" style="--level:0%">
+            <div class="water-fill"></div>
+            <div class="water-gauge-glass"></div>
+            <div class="gauge-ticks"></div>
+            <div class="water-gauge-meta">
+              <div class="val"><span id="waterMl">0</span><small> ml</small></div>
+              <div class="goal">OF <span id="waterTarget">0</span> ML</div>
+              <div class="pct" id="waterPercent">0%</div>
+            </div>
+          </div>
+
+          <div style="min-width:0">
+            <div class="water-actions">
+              <button class="water-btn" type="button" data-water-add="250"><b>+250 ml</b><span>Glass</span></button>
+              <button class="water-btn" type="button" data-water-add="500"><b>+500 ml</b><span>Bottle</span></button>
+              <button class="water-btn" type="button" data-water-add="750"><b>+750 ml</b><span>Shaker</span></button>
+              <button class="water-btn" type="button" data-water-add="1000"><b>+1000 ml</b><span>Jug</span></button>
+            </div>
+            <form class="water-custom" id="customWaterForm">
+              <input class="input num" id="customWaterAmount" type="number" min="1" max="4000" step="1" placeholder="Custom amount (ml)" aria-label="Custom water amount in millilitres" />
+              <button class="btn btn-cyan" type="submit"><i data-lucide="plus"></i> Add</button>
+            </form>
+            <button class="water-undo" type="button" id="undoWaterBtn"><i data-lucide="undo-2"></i> Undo last water entry</button>
+            <p class="tiny" style="margin-top:8px" id="waterRemaining">Log water to see how much is left today.</p>
+            <p class="tiny" style="margin-top:4px">Hydration at 80% or more of target, plus 80% of habits, keeps your streak alive.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Macros & meals -->
+      <section class="panel panel-pad" aria-labelledby="fuelTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="flame"></i> <span id="fuelTitle">Fuel log</span></div>
+            <div class="panel-desc">Calories, protein, carbohydrate and fat versus today's targets.</div>
+          </div>
+          <span class="badge badge-emerald" id="remainingBadge">— kcal remaining</span>
+        </div>
+
+        <div class="macro-grid" id="macroGrid"></div>
+
+        <form class="meal-form" id="mealForm" style="margin-top:18px">
+          <div class="field">
+            <label class="label" for="mealName">Meal name</label>
+            <input class="input" id="mealName" type="text" maxlength="80" placeholder="Chicken rice bowl" required />
+          </div>
+          <div class="field">
+            <label class="label" for="mealCategory">Category</label>
+            <select class="select" id="mealCategory">
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch" selected>Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="mealCalories">Calories</label>
+            <input class="input num" id="mealCalories" type="number" min="0" max="5000" step="1" placeholder="650" required />
+          </div>
+          <div class="field">
+            <label class="label" for="mealProtein">Protein g</label>
+            <input class="input num" id="mealProtein" type="number" min="0" max="500" step="1" placeholder="40" />
+          </div>
+          <div class="field">
+            <label class="label" for="mealCarbs">Carbs g</label>
+            <input class="input num" id="mealCarbs" type="number" min="0" max="900" step="1" placeholder="70" />
+          </div>
+          <div class="field">
+            <label class="label" for="mealFat">Fat g</label>
+            <input class="input num" id="mealFat" type="number" min="0" max="400" step="1" placeholder="18" />
+          </div>
+          <div class="field">
+            <label class="label">&nbsp;</label>
+            <button class="btn btn-primary" type="submit"><i data-lucide="plus"></i> Log</button>
+          </div>
+        </form>
+
+        <div id="recentWrap" style="margin-top:14px" hidden>
+          <div class="label" style="margin-bottom:6px">Quick repeat recent meals</div>
+          <div class="flex flex-wrap gap-2" id="recentMeals"></div>
+        </div>
+
+        <hr class="hairline" style="margin:18px 0" />
+
+        <div class="flex items-end justify-between gap-3" style="margin-bottom:10px">
+          <div>
+            <div class="panel-title" style="font-size:12px"><i data-lucide="utensils"></i> Today's food log</div>
+            <p class="tiny" id="mealSummary">0 meals · 0 kcal logged</p>
+          </div>
+          <div class="page-actions">
+            <span class="badge badge-slate" id="archiveBadge">Not archived</span>
+            <button class="btn btn-outline btn-sm" type="button" id="finishDayBtn"><i data-lucide="archive"></i> Finish &amp; archive day</button>
+          </div>
+        </div>
+
+        <div class="empty-state" id="mealEmpty">
+          <span class="empty-icon"><i data-lucide="utensils-crossed"></i></span>
+          <h4>No meals logged yet</h4>
+          <p>Use the form above. Your first entries become one-click recent-meal chips for tomorrow.</p>
+        </div>
+        <div class="meal-log" id="mealLog" hidden></div>
+
+        <p class="tiny" style="margin-top:12px"><i data-lucide="info" style="width:11px;height:11px;display:inline;vertical-align:-1px"></i> Targets are a starting estimate. Track weekly average weight and adjust calories by ±150 if the trend is flat for two weeks. Protein targets intentionally sit high (1.8–2.4 g/kg) to preserve muscle while leaning out.</p>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p class="tiny">Mifflin–St Jeor BMR × activity factor, with a goal adjustment and a protein floor. Not medical or dietetic advice.</p>
+        <p class="tiny mono">TARGETS SYNC WITH WEIGHT</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.AppStore) return;
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = UI.escapeHtml;
+        var setupOpen = true;
+
+        function clampPct(n) { return Math.max(0, Math.min(100, Number(n) || 0)); }
+
+        function buildSetupOptions() {
+          var activity = $('profileActivity');
+          if (!activity.options.length) {
+            Object.keys(AppStore.ACTIVITY_LEVELS).forEach(function (key) {
+              var item = AppStore.ACTIVITY_LEVELS[key];
+              var option = document.createElement('option');
+              option.value = key;
+              option.textContent = item.label + ' · ' + item.hint;
+              activity.appendChild(option);
+            });
+          }
+          var goal = $('profileGoal');
+          if (!goal.options.length) {
+            [['leanbulk', '+10% surplus'], ['maintain', 'recomposition'], ['aggressive', '−20% jawline lean-out']].forEach(function (pair) {
+              var info = AppStore.GOALS[pair[0]];
+              var option = document.createElement('option');
+              option.value = pair[0];
+              option.textContent = info.label + ' · ' + pair[1];
+              goal.appendChild(option);
+            });
+          }
+        }
+
+        function populateSetup() {
+          var profile = AppStore.get().profile;
+          buildSetupOptions();
+          $('profileGender').value = profile.gender;
+          $('profileAge').value = profile.age;
+          $('profileHeight').value = profile.heightCm;
+          $('profileWeight').value = profile.weightKg;
+          $('profileActivity').value = profile.activity;
+          $('profileGoal').value = profile.goal;
+        }
+
+        function setSetupOpen(open) {
+          setupOpen = open;
+          $('setupBody').hidden = !open;
+          $('setupToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+          $('setupToggle').classList.toggle('is-collapsed', !open);
+          $('setupToggleText').textContent = open ? 'Hide setup' : 'Open calculator';
+        }
+
+        function renderMacros(summary) {
+          var rows = [
+            { name: 'Calories', value: summary.calories, target: summary.calorieTarget, unit: 'kcal', cls: '', icon: 'flame' },
+            { name: 'Protein', value: summary.protein, target: summary.proteinTarget, unit: 'g', cls: 'cyan', icon: 'beef' },
+            { name: 'Carbs', value: summary.carbs, target: summary.carbsTarget, unit: 'g', cls: 'violet', icon: 'wheat' },
+            { name: 'Fat', value: summary.fat, target: summary.fatTarget, unit: 'g', cls: 'amber', icon: 'droplet' }
+          ];
+          $('macroGrid').innerHTML = rows.map(function (row) {
+            var pct = row.target ? (row.value / row.target) * 100 : 0;
+            var over = pct > 105;
+            return '<div class="macro-cell">' +
+              '<div class="flex items-center justify-between gap-2"><span class="name">' + row.name + '</span><i data-lucide="' + row.icon + '" style="width:12px;height:12px;color:var(--text-faint)"></i></div>' +
+              '<div class="vals"><span class="num">' + UI.fmtInt(row.value) + '</span><span>/ ' + UI.fmtInt(row.target) + ' ' + row.unit + '</span></div>' +
+              '<div class="progress-track"><div class="progress-fill ' + row.cls + (over ? ' over' : '') + '" style="width:' + clampPct(pct) + '%"></div></div>' +
+              '</div>';
+          }).join('');
+          UI.refreshIcons();
+        }
+
+        function renderWater(summary) {
+          var pct = Math.max(0, summary.waterPct);
+          $('waterGauge').style.setProperty('--level', clampPct(pct) + '%');
+          $('waterMl').textContent = UI.fmtInt(summary.waterMl);
+          $('waterTarget').textContent = UI.fmtInt(summary.waterGoal);
+          $('waterPercent').textContent = Math.round(pct) + '%';
+          $('waterBadge').innerHTML = '<span class="dot-live"></span> ' + Math.round(pct) + '%';
+          $('waterDesc').textContent = summary.waterGoal + ' ml target from ' + summary.profile.weightKg + ' kg × 35 ml';
+          var remaining = Math.max(0, summary.waterGoal - summary.waterMl);
+          $('waterRemaining').textContent = remaining > 0
+            ? UI.fmtInt(remaining) + ' ml left, about ' + Math.ceil(remaining / 250) + ' glass' + (Math.ceil(remaining / 250) === 1 ? '' : 'es') + ' (250 ml).'
+            : 'Target reached — ' + UI.fmtInt(summary.waterMl - summary.waterGoal) + ' ml above goal. Keep sips steady, not chugged.';
+          $('undoWaterBtn').disabled = summary.waterMl <= 0;
+        }
+
+        function renderMeals(summary) {
+          var meals = summary.meals;
+          $('mealEmpty').hidden = meals.length > 0;
+          $('mealLog').hidden = meals.length === 0;
+          $('mealSummary').textContent = meals.length + (meals.length === 1 ? ' meal' : ' meals') + ', ' + UI.fmtInt(summary.calories) + ' kcal logged';
+          $('mealLog').innerHTML = meals.map(function (meal) {
+            return '<div class="meal-row">' +
+              '<div class="meal-name"><span>' + esc(meal.name) + '</span><span class="badge badge-slate" style="font-size:8px">' + esc(meal.category) + '</span></div>' +
+              '<div class="meal-macros">P ' + meal.protein + ' · C ' + meal.carbs + ' · F ' + meal.fat + '</div>' +
+              '<div class="flex items-center gap-2"><span class="meal-cal">' + UI.fmtInt(meal.calories) + ' kcal</span>' +
+              '<button class="icon-btn-ghost" type="button" data-delete-meal="' + esc(meal.id) + '" aria-label="Delete ' + esc(meal.name) + '"><i data-lucide="trash-2"></i></button></div>' +
+              '</div>';
+          }).join('');
+          var recent = AppStore.recentMeals();
+          $('recentWrap').hidden = recent.length === 0;
+          $('recentMeals').innerHTML = recent.map(function (meal, index) {
+            return '<button class="chip recent-chip" type="button" data-recent-index="' + index + '" title="' + esc(meal.name + ' · ' + meal.calories + ' kcal') + '">' +
+              '<i data-lucide="plus"></i><span>' + esc(meal.name) + '</span><span class="mono" style="font-size:9px;color:var(--text-faint)">' + meal.calories + '</span></button>';
+          }).join('');
+          var finishedAt = AppStore.get().today.finishedAt;
+          if (finishedAt) {
+            $('archiveBadge').textContent = 'Archived at ' + AppStore.formatTime(finishedAt);
+            $('archiveBadge').className = 'badge badge-emerald';
+          } else {
+            $('archiveBadge').textContent = 'Not archived';
+            $('archiveBadge').className = 'badge badge-slate';
+          }
+          UI.refreshIcons();
+        }
+
+        function render() {
+          var summary = AppStore.summary();
+          $('bmrValue').textContent = UI.fmtInt(summary.goals.bmr);
+          $('tdeeValue').textContent = UI.fmtInt(summary.goals.tdee);
+          $('targetValue').textContent = UI.fmtInt(summary.goals.calorieTarget);
+          var remaining = summary.goals.calorieTarget - summary.calories;
+          $('remainingBadge').textContent = remaining >= 0
+            ? UI.fmtInt(remaining) + ' kcal remaining'
+            : UI.fmtInt(Math.abs(remaining)) + ' kcal over target';
+          $('remainingBadge').className = 'badge ' + (remaining >= 0 ? 'badge-emerald' : 'badge-amber');
+          renderMacros(summary);
+          renderWater(summary);
+          renderMeals(summary);
+        }
+
+        /* ---------- events ---------- */
+        $('setupToggle').addEventListener('click', function () { setSetupOpen(!setupOpen); });
+
+        $('tdeeForm').addEventListener('submit', function (event) {
+          event.preventDefault();
+          var result = AppStore.updateProfile({
+            gender: $('profileGender').value,
+            age: $('profileAge').value,
+            heightCm: $('profileHeight').value,
+            weightKg: $('profileWeight').value,
+            activity: $('profileActivity').value,
+            goal: $('profileGoal').value
+          });
+          if (!result.ok) {
+            UI.toast(result.error, 'error', 'Check your inputs');
+            return;
+          }
+          populateSetup();
+          render();
+          setSetupOpen(false);
+          UI.toast(result.goals.calorieTarget + ' kcal · ' + result.goals.protein + ' g protein · ' + result.goals.waterMl + ' ml water.', 'success', 'Targets recalculated');
+        });
+
+        document.addEventListener('click', function (event) {
+          var quick = event.target.closest('[data-water-add]');
+          if (quick) {
+            var amount = Number(quick.getAttribute('data-water-add'));
+            var result = AppStore.addWater(amount);
+            if (result.ok) UI.toast('+' + UI.fmtInt(amount) + ' ml · ' + Math.round(result.pct) + '% of goal', 'success', 'Water logged');
+            else UI.toast(result.error, 'error');
+            return;
+          }
+          var del = event.target.closest('[data-delete-meal]');
+          if (del) {
+            var res = AppStore.deleteMeal(del.getAttribute('data-delete-meal'));
+            if (res.ok) UI.toast('Meal removed from today\'s log.', 'info');
+            else UI.toast(res.error, 'error');
+            return;
+          }
+          var recent = event.target.closest('[data-recent-index]');
+          if (recent) {
+            var meal = AppStore.recentMeals()[Number(recent.getAttribute('data-recent-index'))];
+            if (!meal) return;
+            var logged = AppStore.addMeal(meal);
+            if (logged.ok) UI.toast(meal.name + ' · ' + meal.calories + ' kcal logged.', 'success', 'Quick repeat');
+            else UI.toast(logged.error, 'error');
+          }
+        });
+
+        $('customWaterForm').addEventListener('submit', function (event) {
+          event.preventDefault();
+          var value = Number($('customWaterAmount').value);
+          var result = AppStore.addWater(value);
+          if (!result.ok) { UI.toast(result.error, 'error'); return; }
+          $('customWaterAmount').value = '';
+          UI.toast('+' + UI.fmtInt(value) + ' ml logged.', 'success', 'Hydration updated');
+        });
+
+        $('undoWaterBtn').addEventListener('click', function () {
+          var result = AppStore.undoWater();
+          if (!result.ok) UI.toast(result.error, 'info');
+          else UI.toast('Last water entry removed · ' + UI.fmtInt(result.waterMl) + ' ml today.', 'info', 'Undone');
+        });
+
+        $('mealForm').addEventListener('submit', function (event) {
+          event.preventDefault();
+          var result = AppStore.addMeal({
+            name: $('mealName').value,
+            category: $('mealCategory').value,
+            calories: $('mealCalories').value || 0,
+            protein: $('mealProtein').value || 0,
+            carbs: $('mealCarbs').value || 0,
+            fat: $('mealFat').value || 0
+          });
+          if (!result.ok) { UI.toast(result.error, 'error', 'Meal not logged'); return; }
+          var name = result.meal.name;
+          event.target.reset();
+          $('mealCategory').value = 'lunch';
+          $('mealName').focus();
+          UI.toast(name + ' · ' + result.meal.calories + ' kcal added to today.', 'success', 'Meal logged');
+        });
+
+        $('finishDayBtn').addEventListener('click', function () {
+          var result = AppStore.finishDay();
+          if (!result.ok) { UI.toast('Could not archive the day.', 'error'); return; }
+          UI.toast(UI.fmtInt(result.entry.calories) + ' kcal · ' + UI.fmtInt(result.entry.waterMl) + ' ml · ' + result.entry.habitsCompleted + '/' + result.entry.habitsTotal + ' habits archived to history.', 'success', 'Day archived');
+        });
+
+        AppStore.subscribe(function (detail) {
+          render();
+          if (detail && ['external', 'import', 'reset', 'biometrics'].indexOf(detail.type) >= 0) populateSetup();
+        });
+
+        populateSetup();
+        setSetupOpen(true);
+        render();
+        UI.refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

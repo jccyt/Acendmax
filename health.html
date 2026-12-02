@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Health and analytics</title>
+  <meta name="description" content="Private biometric check-in, BMI, 7-day moving average and 7/30-day Chart.js analytics for weight, calories, hydration and sleep." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: { ink: '#191d18', paper: '#fbfcf6', sheet: '#f5f6ef', cobalt: '#2548c8', persimmon: '#cf4b2e' },
+        fontFamily: { sans: ['Archivo', 'system-ui', 'sans-serif'], serif: ['"Instrument Serif"', 'Georgia', 'serif'], mono: ['Archivo', 'ui-sans-serif', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <header class="page-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Biometrics and trends</div>
+          <h1 class="page-title">Health and analytics</h1>
+          <p class="page-sub">One morning check-in, four trend charts, zero servers. Weight changes here immediately update your calorie and water targets in Nutrition.</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-emerald"><i data-lucide="lock"></i> Local-only data</span>
+          <span class="badge badge-amber" id="streakHeader"><i data-lucide="flame"></i> 0 day streak</span>
+        </div>
+      </header>
+
+      <div class="biometric-grid">
+        <!-- Check-in form -->
+        <section class="panel panel-pad" aria-labelledby="checkinTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title"><i data-lucide="clipboard-check"></i> <span id="checkinTitle">Morning check-in</span></div>
+              <div class="panel-desc">Log after waking, before food or water, for the cleanest weight trend.</div>
+            </div>
+            <span class="badge badge-slate" id="checkinStatus">Unsaved</span>
+          </div>
+
+          <form id="bioForm">
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label class="label" for="bioWeight">Body weight</label>
+                <div class="input-suffix"><input class="input num" id="bioWeight" type="number" min="25" max="400" step="0.1" placeholder="75.0" /><span class="suffix">kg</span></div>
+              </div>
+              <div class="field">
+                <label class="label" for="bioSleep">Sleep duration</label>
+                <div class="input-suffix"><input class="input num" id="bioSleep" type="number" min="0" max="24" step="0.1" placeholder="7.5" /><span class="suffix">hrs</span></div>
+              </div>
+
+              <div class="field">
+                <span class="label" id="qualityLabel">Sleep quality (0 / 5)</span>
+                <div class="flex items-center gap-2">
+                  <div class="star-rate" id="starRate" role="group" aria-labelledby="qualityLabel">
+                    <button class="star-btn" type="button" data-star="1" aria-label="1 star"><i data-lucide="star"></i></button>
+                    <button class="star-btn" type="button" data-star="2" aria-label="2 stars"><i data-lucide="star"></i></button>
+                    <button class="star-btn" type="button" data-star="3" aria-label="3 stars"><i data-lucide="star"></i></button>
+                    <button class="star-btn" type="button" data-star="4" aria-label="4 stars"><i data-lucide="star"></i></button>
+                    <button class="star-btn" type="button" data-star="5" aria-label="5 stars"><i data-lucide="star"></i></button>
+                  </div>
+                  <input type="hidden" id="sleepQuality" value="0" aria-label="Sleep quality from one to five" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="energySlider">Energy and mood (<span id="energyValue" class="mono">7</span> / 10)</label>
+                <input type="range" id="energySlider" min="1" max="10" step="1" value="7" aria-describedby="energyValue" />
+              </div>
+
+              <div class="field">
+                <span class="label">Workout completed</span>
+                <div class="flex items-center gap-3" style="height:40px">
+                  <label class="switch">
+                    <input type="checkbox" id="workoutDone" />
+                    <span class="track"></span>
+                    <span class="sr-only">Workout completed today</span>
+                  </label>
+                  <span class="tiny" id="workoutState">Rest day</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="workoutType">Workout type</label>
+                <input class="input" id="workoutType" type="text" maxlength="60" placeholder="Upper body, Zone 2, Muay Thai…" disabled />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3" style="margin-top:16px">
+              <p class="tiny" id="bioHint">BMI and the moving average update when you save.</p>
+              <button class="btn btn-primary" type="submit"><i data-lucide="check"></i> Save check-in</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Readout -->
+        <section class="panel panel-pad" aria-labelledby="readoutTitle">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title"><i data-lucide="gauge"></i> <span id="readoutTitle">Today's readout</span></div>
+              <div class="panel-desc">Smoothing separates real change from water weight.</div>
+            </div>
+            <span class="badge" id="bmiBadge">BMI —</span>
+          </div>
+
+          <div class="metric-tiles">
+            <div class="metric-tile">
+              <div class="k"><i data-lucide="scale"></i> BMI</div>
+              <div class="v"><span id="bmiValue">—</span><small> kg/m²</small></div>
+              <div class="d" id="bmiCategory">Log a weight</div>
+            </div>
+            <div class="metric-tile">
+              <div class="k"><i data-lucide="trending-up"></i> 7-day avg weight</div>
+              <div class="v"><span id="avgWeight">—</span><small> kg</small></div>
+              <div class="d" id="avgWeightNote">Needs weight entries</div>
+            </div>
+            <div class="metric-tile">
+              <div class="k"><i data-lucide="moon"></i> Avg sleep</div>
+              <div class="v"><span id="avgSleep">—</span><small> h</small></div>
+              <div class="d" id="avgSleepNote">Last 7 days</div>
+            </div>
+            <div class="metric-tile">
+              <div class="k"><i data-lucide="zap"></i> Avg energy</div>
+              <div class="v"><span id="avgEnergy">—</span><small> /10</small></div>
+              <div class="d" id="energyNote">Last 7 days</div>
+            </div>
+          </div>
+
+          <hr class="hairline" style="margin:16px 0" />
+
+          <div class="progress-head"><span class="name">Weight range change</span><span class="val" id="weightDelta">—</span></div>
+          <div class="progress-track"><div class="progress-fill" id="weightDeltaBar" style="width:0%"></div></div>
+          <p class="tiny" style="margin-top:8px" id="weightDeltaNote">Track at least two weigh-ins to see a trend.</p>
+
+          <div class="card" style="margin-top:14px;background:var(--sage-soft);border-color:rgba(112,133,111,.3)">
+            <div class="flex items-start gap-2">
+              <i data-lucide="brain" style="width:14px;height:14px;color:var(--sage-deep);flex:none;margin-top:2px"></i>
+              <p class="tiny" style="color:var(--sage-deep)" id="readoutInsight">Consistency beats precision: weigh at the same time, after the bathroom, before food. Judge the 7-day average, not a single morning.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2" style="margin-top:12px">
+            <a class="btn btn-outline btn-sm" href="./nutrition.html"><i data-lucide="apple"></i> Nutrition targets</a>
+            <a class="btn btn-outline btn-sm" href="./softmaxxing.html"><i data-lucide="sparkles"></i> Protocol</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- Analytics -->
+      <section class="panel panel-pad" aria-labelledby="analyticsTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="chart-no-axes-combined"></i> <span id="analyticsTitle">Trend analytics</span></div>
+            <div class="panel-desc">Seven or thirty days of weight, fuel, hydration and recovery. Today's live totals are included.</div>
+          </div>
+          <div class="segmented" id="rangeControl" role="group" aria-label="Chart range">
+            <button type="button" class="active" data-range="7">7 days</button>
+            <button type="button" data-range="30">30 days</button>
+          </div>
+        </div>
+
+        <div class="analytics-strip" id="analyticsStats"></div>
+
+        <div class="chart-grid" style="margin-top:12px">
+          <article class="card">
+            <div class="panel-head" style="margin-bottom:4px">
+              <div>
+                <div class="panel-title" style="font-size:12px"><i data-lucide="scale"></i> Body weight &amp; moving average</div>
+                <div class="panel-desc">Daily weight vs 7-day trailing average.</div>
+              </div>
+              <div class="flex gap-3 tiny"><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#2548c8;margin-right:4px"></span>Daily</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#cf4b2e;margin-right:4px"></span>7-day avg</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="weightChart" aria-label="Body weight trend chart" role="img"></canvas>
+              <div class="chart-empty" id="weightChart-empty" hidden><i data-lucide="scale"></i><span data-empty-text>Log morning weights to unlock this trend.</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head" style="margin-bottom:4px">
+              <div>
+                <div class="panel-title" style="font-size:12px"><i data-lucide="flame"></i> Calories vs target</div>
+                <div class="panel-desc">Bars turn amber above 108% of target.</div>
+              </div>
+              <div class="flex gap-3 tiny"><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#70856f;margin-right:4px"></span>Intake</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#a97723;margin-right:4px"></span>Target</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="calorieChart" aria-label="Calorie intake versus target chart" role="img"></canvas>
+              <div class="chart-empty" id="calorieChart-empty" hidden><i data-lucide="flame"></i><span data-empty-text>Log a meal to see intake against target.</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head" style="margin-bottom:4px">
+              <div>
+                <div class="panel-title" style="font-size:12px"><i data-lucide="droplets"></i> Hydration consistency</div>
+                <div class="panel-desc">Solid bars reached 100% of the daily goal.</div>
+              </div>
+              <div class="flex gap-3 tiny"><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#2548c8;margin-right:4px"></span>Goal</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#70856f;margin-right:4px"></span>80%+</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="waterChart" aria-label="Daily hydration consistency chart" role="img"></canvas>
+              <div class="chart-empty" id="waterChart-empty" hidden><i data-lucide="droplets"></i><span data-empty-text>Quick-add water to build a consistency record.</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="panel-head" style="margin-bottom:4px">
+              <div>
+                <div class="panel-title" style="font-size:12px"><i data-lucide="moon"></i> Sleep &amp; energy correlation</div>
+                <div class="panel-desc">Sleep hours (bars) against energy 1–10 (line).</div>
+              </div>
+              <div class="flex gap-3 tiny"><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#cf4b2e;margin-right:4px"></span>Sleep</span><span><span style="display:inline-block;width:6px;height:6px;border-radius:1px;background:#70856f;margin-right:4px"></span>Energy</span></div>
+            </div>
+            <div class="chart-box">
+              <canvas id="sleepChart" aria-label="Sleep hours and energy correlation chart" role="img"></canvas>
+              <div class="chart-empty" id="sleepChart-empty" hidden><i data-lucide="moon"></i><span data-empty-text>Check in with sleep and energy to compare recovery.</span></div>
+            </div>
+          </article>
+        </div>
+
+        <p class="tiny" style="margin-top:12px">Days without a log stay empty rather than inventing zeros. A 7-day average needs at least a few weight entries to be meaningful.</p>
+      </section>
+
+      <!-- Data -->
+      <section class="panel panel-pad" aria-labelledby="dataTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="database"></i> <span id="dataTitle">Data portability &amp; privacy</span></div>
+            <div class="panel-desc">Your data lives in this browser's localStorage. Export a JSON backup before clearing site data or switching devices.</div>
+          </div>
+          <span class="badge badge-emerald"><i data-lucide="shield-check"></i> No uploads</span>
+        </div>
+
+        <div class="disclaimer" style="margin-bottom:12px">
+          <i data-lucide="lock"></i>
+          <span><strong style="color:var(--sage-deep);font-weight:600">100% local.</strong> Face photos are processed in memory and never transmitted; saved scan thumbnails, nutrition logs, biometrics and settings persist only in this browser's localStorage under <span class="mono">acendmax_appData_v1</span>. There is no account, no analytics and no server. Clearing browsing data deletes everything, so export a backup first.</span>
+        </div>
+
+        <div class="data-grid">
+          <div class="data-action">
+            <span class="da-icon"><i data-lucide="download"></i></span>
+            <div>
+              <div class="da-title">Export all data</div>
+              <div class="da-desc">A single JSON with profile, goals, history, custom habits and scan summaries.</div>
+              <button class="btn btn-outline btn-sm" type="button" data-export-backup><i data-lucide="download"></i> Download .json</button>
+            </div>
+          </div>
+          <div class="data-action">
+            <span class="da-icon"><i data-lucide="upload"></i></span>
+            <div>
+              <div class="da-title">Import backup</div>
+              <div class="da-desc">Validated before it replaces anything. Invalid JSON is rejected without touching your data.</div>
+              <button class="btn btn-outline btn-sm" type="button" id="importBtn"><i data-lucide="upload"></i> Choose .json</button>
+              <input type="file" id="importFile" accept=".json,application/json" class="sr-only" aria-label="Choose an Acendmax JSON backup" />
+            </div>
+          </div>
+          <div class="data-action" style="border-color:rgba(166,60,68,.28)">
+            <span class="da-icon" style="background:var(--rose-soft);color:var(--rose)"><i data-lucide="trash-2"></i></span>
+            <div>
+              <div class="da-title">Reset all app data</div>
+              <div class="da-desc">Deletes logs, scans, custom habits and preferences from this browser. Cannot be undone.</div>
+              <button class="btn btn-danger btn-sm" type="button" id="resetAppBtn"><i data-lucide="trash-2"></i> Reset everything</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="conflict-verdict danger" id="dataError" hidden style="margin-top:12px" role="alert"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-top:12px">
+          <p class="tiny" id="dataSize">Storage: calculating…</p>
+          <p class="tiny">Stored locally. Portable JSON.</p>
+        </div>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p class="tiny">Trends are descriptive, not diagnostic. BMI ignores body composition; use it as one signal, never a verdict.</p>
+        <p class="tiny mono">EXPORT BEFORE YOU RESET</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script src="./js/charts.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.AppStore) return;
+        var $ = function (id) { return document.getElementById(id); };
+        var range = 7;
+        var quality = 0;
+
+        function fmtSigned(value, digits) {
+          var n = Number(value);
+          if (!isFinite(n)) return '—';
+          return (n > 0 ? '+' : '') + n.toFixed(digits == null ? 1 : digits);
+        }
+        function average(values) {
+          var list = values.filter(function (v) { return typeof v === 'number' && isFinite(v); });
+          if (!list.length) return null;
+          return list.reduce(function (a, b) { return a + b; }, 0) / list.length;
+        }
+        function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+        /* ---------- form ---------- */
+        function setQuality(value) {
+          quality = clamp(Math.round(Number(value) || 0), 0, 5);
+          $('sleepQuality').value = String(quality);
+          $('qualityLabel').textContent = 'Sleep quality (' + quality + ' / 5)';
+          Array.prototype.forEach.call(document.querySelectorAll('#starRate [data-star]'), function (btn) {
+            btn.classList.toggle('active', Number(btn.getAttribute('data-star')) <= quality);
+            btn.setAttribute('aria-pressed', Number(btn.getAttribute('data-star')) <= quality ? 'true' : 'false');
+          });
+        }
+
+        function setWorkout(enabled) {
+          $('workoutType').disabled = !enabled;
+          $('workoutState').textContent = enabled ? 'Training day' : 'Rest day';
+          if (!enabled) $('workoutType').value = '';
+        }
+
+        function populateForm() {
+          var b = AppStore.get().today.biometrics;
+          var profileWeight = AppStore.get().profile.weightKg;
+          // Never pre-fill a weigh-in: a blank field must stay blank (or a sleep-only
+          // check-in would silently log the profile weight for today).
+          $('bioWeight').value = b.weightKg != null ? b.weightKg : '';
+          $('bioWeight').placeholder = b.weightKg == null && profileWeight ? 'Last profile: ' + profileWeight + ' kg' : 'e.g. 75';
+          $('bioSleep').value = b.sleepHours != null ? b.sleepHours : '';
+          setQuality(b.sleepQuality || 0);
+          var energy = b.energy != null ? b.energy : 7;
+          $('energySlider').value = energy;
+          UI.paintRange($('energySlider'));
+          $('energyValue').textContent = energy;
+          $('workoutDone').checked = !!b.workoutDone;
+          $('workoutType').value = b.workoutType || '';
+          $('workoutType').disabled = !b.workoutDone;
+          $('workoutState').textContent = b.workoutDone ? 'Training day' : 'Rest day';
+          $('checkinStatus').textContent = (b.weightKg != null || b.sleepHours != null || b.energy != null) ? 'Saved today' : 'Unsaved';
+          $('checkinStatus').className = 'badge ' + ((b.weightKg != null || b.sleepHours != null || b.energy != null) ? 'badge-emerald' : 'badge-slate');
+        }
+
+        /* ---------- readout ---------- */
+        function renderReadout() {
+          var summary = AppStore.summary();
+          var series7 = AppStore.series(7);
+          var seriesRange = AppStore.series(range);
+          var bmi = summary.bmi;
+          var bmiCategory = bmi.category;
+          $('bmiValue').textContent = bmi.value ? bmi.value.toFixed(1) : '—';
+          $('bmiCategory').textContent = bmi.value ? bmiCategory + ', ' + summary.weightKg.toFixed(1) + ' kg' : 'Log a weight';
+          var bmiClass = bmi.value >= 18.5 && bmi.value < 25 ? 'badge-emerald' : bmi.value >= 25 && bmi.value < 30 ? 'badge-amber' : bmi.value > 0 ? 'badge-rose' : 'badge-slate';
+          $('bmiBadge').textContent = bmi.value ? 'BMI ' + bmi.value.toFixed(1) : 'BMI —';
+          $('bmiBadge').className = 'badge ' + bmiClass;
+
+          var weights7 = series7.filter(function (r) { return r.weight != null; });
+          var lastAvg = weights7.length ? weights7[weights7.length - 1].movingAvg : null;
+          $('avgWeight').textContent = lastAvg != null ? lastAvg.toFixed(1) : '—';
+          $('avgWeightNote').textContent = weights7.length
+            ? 'From ' + weights7.length + ' weigh-in' + (weights7.length === 1 ? '' : 's') + ' in 7 days'
+            : 'Needs weight entries';
+
+          var sleeps = series7.map(function (r) { return r.sleep; });
+          var energies = series7.map(function (r) { return r.energy; });
+          var avgSleep = average(sleeps);
+          var avgEnergy = average(energies);
+          $('avgSleep').textContent = avgSleep == null ? '—' : avgSleep.toFixed(1);
+          $('avgSleepNote').textContent = sleeps.filter(function (v) { return v != null; }).length + ' nights logged';
+          $('avgEnergy').textContent = avgEnergy == null ? '—' : avgEnergy.toFixed(1);
+          $('energyNote').textContent = energies.filter(function (v) { return v != null; }).length + ' check-ins logged';
+
+          var weightRows = seriesRange.filter(function (r) { return r.weight != null; });
+          var delta = weightRows.length >= 2 ? weightRows[weightRows.length - 1].weight - weightRows[0].weight : null;
+          $('weightDelta').textContent = delta == null ? '—' : fmtSigned(delta, 1) + ' kg';
+          $('weightDelta').className = 'val ' + (delta == null ? '' : delta < 0 ? 'text-cyan' : delta > 0 ? 'text-amber' : 'text-dim');
+          $('weightDeltaBar').style.width = delta == null ? '0%' : clamp((Math.abs(delta) / 2) * 100, 3, 100) + '%';
+          $('weightDeltaBar').className = 'progress-fill ' + (delta == null ? '' : delta < 0 ? 'cyan' : 'amber');
+          $('weightDeltaNote').textContent = delta == null
+            ? 'Track at least two weigh-ins to see a trend.'
+            : (delta < 0 ? 'Down ' : delta > 0 ? 'Up ' : 'Stable ') + Math.abs(delta).toFixed(1) + ' kg across the last ' + range + ' days. Water weight can mask 1–2 kg of fat change.';
+
+          var streak = summary.streak;
+          $('streakHeader').innerHTML = '<i data-lucide="flame"></i> ' + streak.current + ' day streak';
+          var insight;
+          if (avgSleep != null && avgSleep < 7) insight = 'Sleep is averaging ' + avgSleep.toFixed(1) + ' h — below the 7–9 h range. Recovery, appetite regulation and skin all tend to improve first when sleep is fixed.';
+          else if (streak.current >= 3) insight = 'A ' + streak.current + '-day protocol streak is running. Consistency is the strongest predictor of visible change; protect the routine on busy days.';
+          else if (delta != null && delta < -0.8 * (range / 7)) insight = 'Loss is faster than about 1% of body weight per week. That often costs muscle and sleep quality — consider adding 100–200 kcal and keeping protein high.';
+          else insight = 'Consistency beats precision: weigh at the same time, after the bathroom, before food. Judge the 7-day average, not a single morning.';
+          $('readoutInsight').textContent = insight;
+          UI.refreshIcons();
+        }
+
+        function renderAnalytics() {
+          var rows = AppStore.series(range);
+          var withFood = rows.filter(function (r) { return !r.noData; });
+          var weights = rows.filter(function (r) { return r.weight != null; });
+          var delta = weights.length >= 2 ? weights[weights.length - 1].weight - weights[0].weight : null;
+          var sleep = average(rows.map(function (r) { return r.sleep; }));
+          var energy = average(rows.map(function (r) { return r.energy; }));
+          var hydrationHits = rows.filter(function (r) { return r.waterGoal > 0 && r.water >= r.waterGoal; }).length;
+          var habit = average(rows.map(function (r) { return r.habits; }));
+          var tiles = [
+            { k: 'Weight change', icon: 'trending-up', v: delta == null ? '—' : fmtSigned(delta, 1), s: ' kg', d: range + ' days, ' + weights.length + ' weigh-ins' },
+            { k: 'Avg sleep', icon: 'moon', v: sleep == null ? '—' : sleep.toFixed(1), s: ' h', d: range + ' days' },
+            { k: 'Hydration hits', icon: 'droplets', v: Math.round((hydrationHits / rows.length) * 100), s: '%', d: hydrationHits + ' days at goal' },
+            { k: 'Avg habits', icon: 'sparkles', v: Math.round(habit || 0), s: '%', d: withFood.length + ' active days' }
+          ];
+          $('analyticsStats').innerHTML = tiles.map(function (tile) {
+            return '<div class="metric-tile"><div class="k"><i data-lucide="' + tile.icon + '"></i> ' + tile.k + '</div>' +
+              '<div class="v">' + tile.v + '<small>' + tile.s + '</small></div><div class="d">' + tile.d + '</div></div>';
+          }).join('');
+          UI.refreshIcons();
+          if (window.AcendCharts) {
+            try { AcendCharts.render(range); } catch (e) { console.warn('[Acendmax] charts failed', e); }
+          }
+        }
+
+        function renderDataSize() {
+          try {
+            var payload = JSON.stringify(AppStore.exportPayload());
+            var bytes = new Blob([payload]).size;
+            var kb = bytes < 1024 * 1024 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            var history = AppStore.getHistory().length;
+            var scans = AppStore.getScans().length;
+            $('dataSize').textContent = history + ' archived days, ' + scans + ' scan' + (scans === 1 ? '' : 's') + ', about ' + kb + ' stored locally.';
+          } catch (e) {
+            $('dataSize').textContent = 'Storage size unavailable. Export a backup to inspect it.';
+          }
+        }
+
+        function renderAll() {
+          renderReadout();
+          renderAnalytics();
+          renderDataSize();
+        }
+
+        /* ---------- events ---------- */
+        $('starRate').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-star]');
+          if (btn) setQuality(Number(btn.getAttribute('data-star')));
+        });
+        $('energySlider').addEventListener('input', function () {
+          $('energyValue').textContent = $('energySlider').value;
+        });
+        $('workoutDone').addEventListener('change', function () {
+          setWorkout($('workoutDone').checked);
+          if ($('workoutDone').checked) $('workoutType').focus();
+        });
+
+        $('bioForm').addEventListener('submit', function (event) {
+          event.preventDefault();
+          var weightRaw = $('bioWeight').value.trim();
+          var sleepRaw = $('bioSleep').value.trim();
+          var payload = {
+            sleepHours: sleepRaw === '' ? null : Number(sleepRaw),
+            sleepQuality: quality,
+            energy: Number($('energySlider').value),
+            workoutDone: $('workoutDone').checked,
+            workoutType: $('workoutDone').checked ? $('workoutType').value : ''
+          };
+          // Blank weight means "no weigh-in", not "clear today's weigh-in".
+          if (weightRaw !== '') payload.weightKg = Number(weightRaw);
+          var result = AppStore.saveBiometrics(payload);
+          if (!result.ok) {
+            UI.toast(result.error || 'The check-in could not be saved.', 'error', 'Check-in rejected');
+            return;
+          }
+          populateForm();
+          renderAll();
+          var goalText = ' Nutrition targets now ' + result.goals.calorieTarget + ' kcal and ' + result.goals.waterMl + ' ml water.';
+          UI.toast('Morning check-in saved.' + goalText, 'success', 'Biometrics logged');
+        });
+
+        $('rangeControl').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-range]');
+          if (!btn) return;
+          range = Number(btn.getAttribute('data-range')) === 30 ? 30 : 7;
+          Array.prototype.forEach.call(document.querySelectorAll('#rangeControl button'), function (b) { b.classList.toggle('active', b === btn); });
+          renderAll();
+        });
+
+        function showDataError(message) {
+          $('dataError').hidden = false;
+          $('dataError').textContent = message;
+        }
+
+        $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+        $('importFile').addEventListener('change', function () {
+          var input = $('importFile');
+          var file = input.files && input.files[0];
+          input.value = '';
+          if (!file) return;
+          if (file.size > 8 * 1024 * 1024) {
+            var tooBig = 'That backup is larger than 8 MB. Acendmax backups are normally a few hundred KB.';
+            showDataError(tooBig);
+            UI.toast(tooBig, 'error', 'Import rejected');
+            return;
+          }
+          file.text().then(function (text) {
+            var parsed;
+            try {
+              parsed = JSON.parse(text);
+            } catch (e) {
+              throw new Error('This file is not valid JSON. Choose the .json file exported by Acendmax.');
+            }
+            var info;
+            try {
+              info = AppStore.validateBackup(parsed);
+            } catch (e) {
+              throw new Error(e.message || 'This does not look like an Acendmax backup.');
+            }
+            return UI.confirm({
+              title: 'Replace current data?',
+              message: info.days + ' archived days, ' + info.scans + ' saved scans and ' + info.customHabits + ' custom habits will be imported. This replaces everything currently stored in this browser.',
+              confirmText: 'Import & replace',
+              danger: true
+            }).then(function (confirmed) {
+              if (!confirmed) return;
+              var result = AppStore.importData(parsed);
+              if (!result.ok) {
+                showDataError(result.error || 'The backup could not be written to localStorage.');
+                UI.toast(result.error || 'Import failed while saving.', 'error', 'Import failed');
+                return;
+              }
+              $('dataError').hidden = true;
+              UI.toast('Backup imported. Reloading the dashboard with your restored data.', 'success', 'Import complete');
+              setTimeout(function () { window.location.reload(); }, 900);
+            });
+          }).catch(function (error) {
+            var message = (error && error.message) || 'The backup could not be read.';
+            showDataError(message);
+            UI.toast(message, 'error', 'Import rejected');
+          });
+        });
+
+        $('resetAppBtn').addEventListener('click', function () {
+          UI.confirm({
+            title: 'Reset all Acendmax data?',
+            message: 'This permanently deletes every meal, water entry, habit check, biometric log, scan thumbnail and preference from this browser. Export a JSON backup first if you might want it back.',
+            confirmText: 'Delete everything',
+            danger: true
+          }).then(function (confirmed) {
+            if (!confirmed) return;
+            var result = AppStore.resetAll();
+            if (!result.ok) {
+              UI.toast('The browser blocked localStorage, so the reset may not persist.', 'error', 'Reset incomplete');
+              return;
+            }
+            UI.toast('All local data was deleted. Starting fresh.', 'success', 'Reset complete');
+            setTimeout(function () { window.location.reload(); }, 700);
+          });
+        });
+
+        AppStore.subscribe(function (detail) {
+          var type = detail && detail.type;
+          if (['import', 'reset', 'rollover', 'external'].indexOf(type) >= 0) populateForm();
+          renderAll();
+        });
+
+        populateForm();
+        renderAll();
+        UI.refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

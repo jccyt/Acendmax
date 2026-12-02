@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Today</title>
+  <meta name="description" content="Acendmax is a private, browser-only aesthetic, nutrition, hydration and health system. Measure, adjust and improve without sending your data anywhere." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: { ink: '#191d18', paper: '#fbfcf6', sheet: '#f5f6ef', cobalt: '#2548c8', persimmon: '#cf4b2e' },
+        fontFamily: { sans: ['Archivo', 'system-ui', 'sans-serif'], serif: ['"Instrument Serif"', 'Georgia', 'serif'], mono: ['Archivo', 'ui-sans-serif', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <!-- Hero -->
+      <section class="hero-banner animate-in" aria-labelledby="heroTitle">
+        <div class="hero-content">
+          <p class="hero-kicker">Acendmax daily readout</p>
+          <h1 class="hero-title" id="heroTitle">
+            <span id="greeting">Welcome back</span>.<br />
+            <em>Look better on purpose.</em>
+          </h1>
+          <p class="hero-sub">A quiet system for a visible result. Your face, fuel, hydration and daily protocol, measured in one private place.</p>
+          <div class="hero-meta">
+            <span class="hero-date"><i data-lucide="calendar-days"></i><span id="heroDate">—</span></span>
+            <span class="streak-pill" title="Consecutive days at 80%+ habits and hydration">
+              <span class="flame"><i data-lucide="flame"></i></span>
+              <b id="heroStreak">0</b> day streak
+            </span>
+            <span class="badge badge-slate"><i data-lucide="shield-check"></i> Stays on this device</span>
+          </div>
+          <div class="hero-quick">
+            <a class="btn btn-primary btn-sm" href="./face-analyzer.html"><i data-lucide="scan-face"></i> Run face scan</a>
+            <a class="btn btn-outline btn-sm" href="./nutrition.html"><i data-lucide="apple"></i> Log nutrition</a>
+            <a class="btn btn-outline btn-sm" href="./health.html"><i data-lucide="activity"></i> Check in</a>
+          </div>
+        </div>
+        <figure class="hero-figure" aria-hidden="true">
+          <svg class="face-map" viewBox="0 0 360 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g class="fm-grid">
+              <line x1="45" y1="116" x2="315" y2="116" />
+              <line x1="38" y1="194" x2="322" y2="194" />
+              <line x1="55" y1="292" x2="305" y2="292" />
+              <line x1="180" y1="30" x2="180" y2="426" class="fm-axis" />
+              <path d="M45 110v12M315 110v12M38 188v12M322 188v12M55 286v12M305 286v12" />
+            </g>
+            <path class="fm-contour" d="M180 38c-59 0-97 50-97 128 0 73 35 151 97 185 62-34 97-112 97-185 0-78-38-128-97-128Z" />
+            <path class="fm-contour" d="M83 166c-11-6-25-2-27 12-2 15 11 27 28 26M277 166c11-6 25-2 27 12 2 15-11 27-28 26" />
+            <path class="fm-feature" d="M109 164c23-17 47-18 67-2M184 162c20-16 44-15 67 2" />
+            <path class="fm-feature" d="M119 188c15-12 32-12 46 0M195 188c14-12 31-12 46 0" />
+            <path class="fm-feature" d="M180 170v65l-16 17 17 9" />
+            <path class="fm-feature" d="M143 299c13 9 25 13 37 13s24-4 37-13" />
+            <path class="fm-feature fm-soft" d="M101 214c9 36 18 71 35 96M259 214c-9 36-18 71-35 96" />
+            <g class="fm-points">
+              <circle cx="180" cy="116" r="3" />
+              <circle cx="109" cy="188" r="3" />
+              <circle cx="251" cy="188" r="3" />
+              <circle cx="180" cy="194" r="3" />
+              <circle cx="180" cy="292" r="3" />
+              <circle cx="143" cy="299" r="3" />
+              <circle cx="217" cy="299" r="3" />
+              <circle cx="101" cy="214" r="2.4" />
+              <circle cx="259" cy="214" r="2.4" />
+            </g>
+            <text x="322" y="112">upper third</text>
+            <text x="322" y="190">eye line</text>
+            <text x="310" y="288">lower third</text>
+          </svg>
+          <figcaption>
+            <span>Form study: thirds and midline</span>
+            <span>478 landmarks measured on your device</span>
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- KPI grid -->
+      <section aria-labelledby="kpiTitle">
+        <div class="flex items-end justify-between gap-4 mb-3">
+          <div>
+            <div class="eyebrow">Today at a glance</div>
+            <h2 class="section-heading text-zinc-100" id="kpiTitle">Today's four readings</h2>
+          </div>
+          <span class="badge badge-emerald"><span class="dot-live"></span> Synced locally</span>
+        </div>
+
+        <div class="kpi-grid">
+          <!-- Rating -->
+          <article class="panel kpi-card hover-lift">
+            <div class="kpi-top">
+              <span class="kpi-label">Aesthetic rating</span>
+              <span class="kpi-icon"><i data-lucide="scan-face"></i></span>
+            </div>
+            <div class="flex items-center gap-3" style="margin-top:14px">
+              <div class="progress-ring cyan" id="ratingRing" style="--size:76px;--thickness:6px;--pct:0">
+                <div class="ring-center"><div class="ring-value" id="ratingValue" style="font-size:19px">—</div></div>
+              </div>
+              <div style="min-width:0">
+                <span class="badge" id="shapeBadge">No scan yet</span>
+                <p class="kpi-sub" id="ratingSub" style="margin-top:6px">Run the AI scan to map your ratios.</p>
+              </div>
+            </div>
+            <div class="kpi-foot">
+              <a class="link-muted" href="./face-analyzer.html">New scan <i data-lucide="arrow-up-right"></i></a>
+              <span class="tiny mono" id="ratingDate">—</span>
+            </div>
+          </article>
+
+          <!-- Calories -->
+          <article class="panel kpi-card hover-lift">
+            <div class="kpi-top">
+              <span class="kpi-label">Calories &amp; protein</span>
+              <span class="kpi-icon"><i data-lucide="flame"></i></span>
+            </div>
+            <div class="kpi-value"><span id="caloriesValue">0</span><small> / <span id="caloriesGoal">0</span> kcal</small></div>
+            <div class="progress-track" style="margin-top:12px"><div class="progress-fill" id="calorieBar" style="width:0%"></div></div>
+            <div class="kpi-foot">
+              <span class="kpi-sub" id="proteinRemaining">— g protein remaining</span>
+              <a class="link-muted" href="./nutrition.html">Log <i data-lucide="plus"></i></a>
+            </div>
+          </article>
+
+          <!-- Hydration -->
+          <article class="panel kpi-card hover-lift">
+            <div class="kpi-top">
+              <span class="kpi-label">Hydration status</span>
+              <span class="kpi-icon"><i data-lucide="droplets"></i></span>
+            </div>
+            <div class="ring-stack" style="margin-top:12px">
+              <div class="progress-ring cyan" id="waterRing" style="--size:72px;--thickness:6px;--pct:0">
+                <div class="ring-center"><div class="ring-value" id="waterPct" style="font-size:15px">0%</div></div>
+              </div>
+              <div>
+                <div class="kpi-value" style="margin-top:0"><span id="waterValue">0</span><small> ml</small></div>
+                <p class="kpi-sub" id="waterGoalText">of 0 ml goal</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2" style="margin-top:13px">
+              <button class="btn btn-sm btn-ghost" type="button" data-water-add="250"><i data-lucide="plus"></i> 250 ml</button>
+              <button class="btn btn-sm btn-ghost" type="button" data-water-add="500"><i data-lucide="plus"></i> 500 ml</button>
+            </div>
+          </article>
+
+          <!-- Protocol -->
+          <article class="panel kpi-card hover-lift">
+            <div class="kpi-top">
+              <span class="kpi-label">Softmaxxing protocol</span>
+              <span class="kpi-icon"><i data-lucide="sparkles"></i></span>
+            </div>
+            <div class="kpi-value"><span id="habitsDone">0</span><small> / <span id="habitsTotal">0</span> habits</small></div>
+            <div class="progress-track" style="margin-top:12px"><div class="progress-fill violet" id="habitBar" style="width:0%"></div></div>
+            <div class="habit-mini-list" id="quickHabits" aria-live="polite"></div>
+            <div class="kpi-foot">
+              <a class="link-muted" href="./softmaxxing.html">Full protocol <i data-lucide="arrow-up-right"></i></a>
+              <span class="tiny mono" id="habitPct">0%</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Quick launch -->
+      <section aria-labelledby="launchTitle">
+        <div class="flex items-end justify-between gap-4 mb-3">
+          <div>
+            <div class="eyebrow">Where to go next</div>
+            <h2 class="section-heading text-zinc-100" id="launchTitle">Choose your next step</h2>
+          </div>
+          <span class="tiny">Everything stays in this browser.</span>
+        </div>
+        <div class="launch-grid">
+          <a class="launch-card hover-lift" href="./face-analyzer.html">
+            <span class="launch-icon"><i data-lucide="scan-face"></i></span>
+            <div>
+              <div class="launch-title">AI Face Analyzer</div>
+              <div class="launch-sub" id="launchScan">478 landmarks, four ratio indices, one honest score.</div>
+            </div>
+            <span class="launch-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+          <a class="launch-card hover-lift" href="./softmaxxing.html">
+            <span class="launch-icon"><i data-lucide="sparkles"></i></span>
+            <div>
+              <div class="launch-title">Softmaxxing Hub</div>
+              <div class="launch-sub" id="launchHabits">Grooming, skin, de-bloating and daily protocol.</div>
+            </div>
+            <span class="launch-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+          <a class="launch-card hover-lift" href="./nutrition.html">
+            <span class="launch-icon"><i data-lucide="apple"></i></span>
+            <div>
+              <div class="launch-title">Nutrition &amp; Hydration</div>
+              <div class="launch-sub" id="launchNutrition">Smart TDEE, high-protein targets, water gauge.</div>
+            </div>
+            <span class="launch-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+          <a class="launch-card hover-lift" href="./health.html">
+            <span class="launch-icon"><i data-lucide="activity"></i></span>
+            <div>
+              <div class="launch-title">Health &amp; Analytics</div>
+              <div class="launch-sub" id="launchHealth">Biometrics, sleep correlation and JSON backup.</div>
+            </div>
+            <span class="launch-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <p class="tiny">Acendmax is a self-tracking instrument. Geometric scores are not an objective judgment of attractiveness.</p>
+        <p class="tiny">Local-first. No account. No uploads.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.AppStore) return;
+      var $ = function (id) { return document.getElementById(id); };
+      function clamp(n) { return Math.max(0, Math.min(100, Number(n) || 0)); }
+      function setRing(el, pct) { if (el) el.style.setProperty('--pct', clamp(pct)); }
+      function text(id, value) { var el = $(id); if (el) el.textContent = value; }
+
+      function tierFor(score) {
+        if (score >= 9.3) return 'Model Tier';
+        if (score >= 8.6) return 'High Tier';
+        if (score >= 7.8) return 'Harmonious';
+        if (score >= 7.0) return 'Above Average';
+        if (score >= 6.0) return 'Average';
+        return 'Developing';
+      }
+
+      function renderHabitList(summary) {
+        var wrap = $('quickHabits');
+        if (!wrap) return;
+        var all = AppStore.habits();
+        var day = AppStore.get().today;
+        var pending = all.filter(function (h) { return !day.habits[h.id]; });
+        wrap.innerHTML = '';
+        if (!pending.length) {
+          wrap.innerHTML = '<p class="tiny" style="color:var(--sage);padding:5px 0">Clean sweep. Every habit is checked.</p>';
+        } else {
+          pending.slice(0, 4).forEach(function (habit) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'habit-mini';
+            btn.setAttribute('data-habit-id', habit.id);
+            btn.innerHTML = '<span class="tick"><i data-lucide="check"></i></span><span></span>';
+            btn.querySelector('span:last-child').textContent = habit.label;
+            wrap.appendChild(btn);
+          });
+        }
+        UI.refreshIcons();
+      }
+
+      function render() {
+        var summary = AppStore.summary();
+        var hour = new Date().getHours();
+        text('greeting', hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
+        text('heroDate', summary.formattedDate);
+        text('heroStreak', summary.streak.current);
+        text('caloriesValue', UI.fmtInt(summary.calories));
+        text('caloriesGoal', UI.fmtInt(summary.calorieTarget));
+        $('calorieBar').style.width = clamp(summary.caloriePct) + '%';
+        $('calorieBar').className = 'progress-fill' + (summary.caloriePct > 105 ? ' over' : '');
+        text('proteinRemaining', summary.remainingProtein > 0
+          ? summary.remainingProtein + ' g protein remaining'
+          : 'Protein target hit — well done');
+        text('waterValue', UI.fmtInt(summary.waterMl));
+        text('waterGoalText', 'of ' + UI.fmtInt(summary.waterGoal) + ' ml goal');
+        text('waterPct', Math.round(summary.waterPct) + '%');
+        setRing($('waterRing'), summary.waterPct);
+        text('habitsDone', summary.habitsDone);
+        text('habitsTotal', summary.habitsTotal);
+        text('habitPct', Math.round(summary.habitPct) + '%');
+        $('habitBar').style.width = clamp(summary.habitPct) + '%';
+        renderHabitList(summary);
+
+        var scan = summary.scan;
+        var canonicalShape = summary.faceShape;
+        if (scan) {
+          text('ratingValue', Number(scan.overall).toFixed(1));
+          setRing($('ratingRing'), Number(scan.overall) * 10);
+          $('shapeBadge').textContent = canonicalShape ? canonicalShape + (AppStore.get().profile.faceShapeMode === 'manual' ? ' (manual)' : '') : 'Face mapped';
+          $('shapeBadge').className = 'badge badge-cyan';
+          text('ratingSub', (scan.metrics && scan.metrics.tier ? scan.metrics.tier : tierFor(scan.overall)) + '. Symmetry ' + Number(scan.symmetry).toFixed(1));
+          text('ratingDate', new Date(scan.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+          $('launchScan').textContent = 'Last score ' + Number(scan.overall).toFixed(1) + ' / 10.' + (canonicalShape ? ' ' + canonicalShape + ' face' + (AppStore.get().profile.faceShapeMode === 'manual' ? ' (manual)' : '') + '.' : '');
+        } else {
+          text('ratingValue', '—');
+          setRing($('ratingRing'), 0);
+          $('shapeBadge').textContent = 'No scan yet';
+          $('shapeBadge').className = 'badge';
+          text('ratingSub', 'Run the AI scan to map your ratios.');
+          text('ratingDate', '—');
+          $('launchScan').textContent = '478 landmarks, four ratio indices, one honest score.';
+        }
+
+        text('launchNutrition', UI.fmtInt(summary.remainingCalories) + ' kcal left, with ' + summary.remainingProtein + ' g protein to go.');
+        var habitsPct = Math.round(summary.habitPct);
+        $('launchHabits').textContent = summary.habitsDone + ' of ' + summary.habitsTotal + ' habits today, ' + habitsPct + '% complete.' +
+          (summary.faceShape ? ' Matched to a ' + summary.faceShape.toLowerCase() + ' face.' : '');
+        var b = AppStore.get().today.biometrics;
+        if (b.sleepHours != null || b.weightKg != null) {
+          var bits = [];
+          if (b.sleepHours != null) bits.push(b.sleepHours.toFixed(1) + ' h sleep');
+          if (b.weightKg != null) bits.push(b.weightKg.toFixed(1) + ' kg');
+          if (b.energy != null) bits.push('energy ' + b.energy + '/10');
+          $('launchHealth').textContent = bits.join(', ') + '. Charts ready.';
+        } else {
+          $('launchHealth').textContent = 'Biometrics, sleep correlation and JSON backup.';
+        }
+        UI.refreshIcons();
+      }
+
+      document.addEventListener('click', function (e) {
+        var water = e.target.closest('[data-water-add]');
+        if (water) {
+          var ml = Number(water.getAttribute('data-water-add'));
+          var res = AppStore.addWater(ml);
+          if (res.ok) UI.toast('+' + UI.fmtInt(ml) + ' ml logged. ' + Math.round(res.pct) + '% of goal.', 'success', 'Hydration updated');
+          else UI.toast(res.error, 'error');
+          return;
+        }
+        var habit = e.target.closest('[data-habit-id]');
+        if (habit) {
+          var id = habit.getAttribute('data-habit-id');
+          var result = AppStore.toggleHabit(id);
+          if (result.ok) UI.toast(result.done ? 'Protocol habit complete.' : 'Habit unchecked.', result.done ? 'success' : 'info');
+          else UI.toast(result.error, 'error');
+        }
+      });
+
+      AppStore.subscribe(render);
+      render();
+    });
+  </script>
+</body>
+</html>

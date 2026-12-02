@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Softmaxxing</title>
+  <meta name="description" content="Face-shape matched grooming, skincare routines, de-bloating protocols, posture and physique guidance with a daily habit tracker." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: { ink: '#191d18', paper: '#fbfcf6', sheet: '#f5f6ef', cobalt: '#2548c8', persimmon: '#cf4b2e' },
+        fontFamily: { sans: ['Archivo', 'system-ui', 'sans-serif'], serif: ['"Instrument Serif"', 'Georgia', 'serif'], mono: ['Archivo', 'ui-sans-serif', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <header class="page-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Improvement protocol</div>
+          <h1 class="page-title">Aesthetic optimization</h1>
+          <p class="page-sub">Everything you can legitimately improve: skin, grooming, water retention, posture, leanness and style. No surgery, no gimmicks, no false promises.</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-violet" id="protocolBadge">0% today</span>
+          <a class="btn btn-outline btn-sm" href="./face-analyzer.html"><i data-lucide="scan-face"></i> Map face shape</a>
+        </div>
+      </header>
+
+      <!-- Shape banner -->
+      <section class="face-banner animate-in" aria-labelledby="shapeBannerTitle">
+        <div class="face-banner-content">
+          <div class="eyebrow violet">Shape-matched direction</div>
+          <h2 class="face-banner-shape" id="shapeBannerTitle" style="margin-top:5px">No face shape saved</h2>
+          <p class="tiny" id="shapeBannerSub" style="margin-top:4px;max-width:540px">Run the AI scan for an automatic read, or set it yourself. Your choice drives the haircut, beard and eyewear recommendations below.</p>
+          <div class="face-banner-tags" id="shapeBannerTags">
+            <span class="badge badge-violet"><i data-lucide="sparkles"></i> Personalize</span>
+            <span class="badge badge-slate">Hair</span>
+            <span class="badge badge-slate">Facial hair</span>
+            <span class="badge badge-slate">Eyewear</span>
+          </div>
+        </div>
+        <div class="face-banner-actions">
+          <label class="sr-only" for="shapeSelect">Face shape</label>
+          <select class="select" id="shapeSelect" style="width:180px">
+            <option value="">Auto / not set</option>
+            <option value="Oval">Oval</option>
+            <option value="Square">Square</option>
+            <option value="Rectangle">Rectangle</option>
+            <option value="Round">Round</option>
+            <option value="Heart">Heart</option>
+            <option value="Diamond">Diamond</option>
+          </select>
+          <a class="btn btn-violet btn-sm" href="./face-analyzer.html"><i data-lucide="scan-face"></i> Scan</a>
+        </div>
+      </section>
+
+      <div class="shape-rec-grid" id="shapeRecs"></div>
+
+      <!-- Habit tracker -->
+      <section class="panel panel-pad" aria-labelledby="habitTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="list-checks"></i> Daily protocol</div>
+            <div class="panel-desc" id="habitTitle">Morning, daytime and evening routines. Checks reset automatically at midnight.</div>
+          </div>
+          <div class="page-actions">
+            <span class="badge badge-violet" id="habitBadge">0 / 0</span>
+            <button class="btn btn-violet btn-sm" type="button" data-modal-open="habitModal"><i data-lucide="plus"></i> Add custom</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="progress-track" style="flex:1"><div class="progress-fill violet" id="habitProgress" style="width:0%"></div></div>
+          <span class="tiny mono" id="habitCount">0%</span>
+        </div>
+
+        <div class="habit-columns" id="habitColumns" style="margin-top:14px"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-top:14px">
+          <p class="tiny"><i data-lucide="flame" style="width:11px;height:11px;display:inline;color:var(--ochre);vertical-align:-1px"></i> Streak requires 80% of habits <em>and</em> 80% hydration in a day.</p>
+          <span class="badge badge-violet" id="streakBadge">0 day streak</span>
+        </div>
+      </section>
+
+      <!-- Knowledge -->
+      <section class="panel panel-pad" aria-labelledby="libraryTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="library"></i> Protocol library</div>
+            <div class="panel-desc" id="libraryTitle">Four systems, ranked by evidence and effort-to-result ratio.</div>
+          </div>
+          <span class="badge badge-slate"><i data-lucide="shield-check"></i> Evidence-aware</span>
+        </div>
+
+        <div class="tabbar" id="knowledgeTabs" role="tablist" aria-label="Softmaxxing knowledge">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab-target="tab-skincare"><i data-lucide="droplet"></i> Skincare &amp; complexion</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="tab-grooming"><i data-lucide="scissors"></i> Hair, brows &amp; grooming</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="tab-debloat"><i data-lucide="wind"></i> De-bloating &amp; posture</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="tab-physique"><i data-lucide="activity"></i> Physique &amp; style</button>
+        </div>
+
+        <div style="margin-top:16px">
+          <!-- TAB 1 -->
+          <div class="tab-panel is-active" id="tab-skincare" role="tabpanel">
+            <div class="knowledge-split">
+              <div class="routine-card">
+                <div class="flex items-center justify-between gap-2" style="margin-bottom:10px">
+                  <div>
+                    <div class="panel-title" style="font-size:12px"><i data-lucide="sun-moon"></i> Routine builder</div>
+                    <div class="panel-desc">Pick your skin type for an AM / PM sequence.</div>
+                  </div>
+                  <span class="badge badge-violet" id="skinTypeBadge">Combination</span>
+                </div>
+                <div class="segmented" id="skinTypeControl" role="group" aria-label="Skin type">
+                  <button type="button" data-skin="oily">Oily</button>
+                  <button type="button" data-skin="dry">Dry</button>
+                  <button type="button" class="active" data-skin="combination">Combination</button>
+                  <button type="button" data-skin="acne">Acne-prone</button>
+                </div>
+                <div class="routine-columns" id="routineOutput" style="margin-top:12px"></div>
+                <p class="tiny" style="margin-top:10px">Introduce one new active every 2–4 weeks. Patch-test behind the ear. If you use prescription retinoids or have a skin condition, follow your dermatologist's plan over anything here.</p>
+              </div>
+
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="layers"></i> Layer order &amp; conflicts</div>
+                <div class="panel-desc">Thinnest to thickest. Wait 60 seconds between layers if you are sensitive.</div>
+                <ol class="layer-list">
+                  <li><span>01</span> Cleanser</li>
+                  <li><span>02</span> Hydrating toner / essence</li>
+                  <li><span>03</span> Water-based active serum <em>(vitamin C AM, niacinamide anytime)</em></li>
+                  <li><span>04</span> Treatment <em>(BHA / AHA / retinoid — one per routine)</em></li>
+                  <li><span>05</span> Moisturizer</li>
+                  <li><span>06</span> SPF 30–50+ <em>every morning, indoors near windows too</em></li>
+                </ol>
+                <div class="ingredient-row" style="margin-top:12px">
+                  <select class="select" id="ingredientA" aria-label="First active">
+                    <option value="vitc">Vitamin C (L-ascorbic)</option>
+                    <option value="retinol">Retinol / retinal</option>
+                    <option value="aha">AHA (glycolic / lactic)</option>
+                    <option value="bha">BHA (salicylic)</option>
+                    <option value="bp">Benzoyl peroxide</option>
+                    <option value="niacinamide">Niacinamide</option>
+                    <option value="copper">Copper peptides</option>
+                    <option value="azelaic">Azelaic acid</option>
+                  </select>
+                  <span class="tiny mono" style="color:#8a8a95">+</span>
+                  <select class="select" id="ingredientB" aria-label="Second active">
+                    <option value="retinol">Retinol / retinal</option>
+                    <option value="vitc">Vitamin C (L-ascorbic)</option>
+                    <option value="aha">AHA (glycolic / lactic)</option>
+                    <option value="bha">BHA (salicylic)</option>
+                    <option value="bp">Benzoyl peroxide</option>
+                    <option value="niacinamide">Niacinamide</option>
+                    <option value="copper">Copper peptides</option>
+                    <option value="azelaic">Azelaic acid</option>
+                  </select>
+                </div>
+                <div class="conflict-verdict" id="conflictVerdict" aria-live="polite"></div>
+                <div class="knowledge-grid" style="margin-top:10px">
+                  <div class="knowledge-card">
+                    <div class="k-title"><i data-lucide="eye"></i> Under-eye</div>
+                    <div class="k-body">Sleep and sodium consistency beat every cream. Add a <strong>caffeine eye serum</strong> in the morning and a cool compress; use a gentle retinoid for fine lines and SPF daily to prevent more.</div>
+                  </div>
+                  <div class="knowledge-card">
+                    <div class="k-title"><i data-lucide="smile"></i> Lip care</div>
+                    <div class="k-body">Petrolatum or a ceramide balm at night, SPF balm by day. <strong>Do not lick or pick</strong>; exfoliate once a week maximum if flaky.</div>
+                  </div>
+                  <div class="knowledge-card">
+                    <div class="k-title"><i data-lucide="shield-check"></i> What works</div>
+                    <div class="k-body"><strong>SPF, retinoids, acids, niacinamide, azelaic acid</strong> and ceramides have real evidence. Collagen creams, jade rollers and “detox” products are mostly hydration and placebo.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- TAB 2 -->
+          <div class="tab-panel" id="tab-grooming" role="tabpanel">
+            <div class="routine-card">
+              <div class="flex items-center justify-between gap-2" style="margin-bottom:10px">
+                <div>
+                  <div class="panel-title" style="font-size:12px"><i data-lucide="scissors"></i> Haircut chart by face shape</div>
+                  <div class="panel-desc">Ask the barber for shape and texture, not a celebrity name.</div>
+                </div>
+                <span class="badge badge-violet" id="hairShapeBadge">All shapes</span>
+              </div>
+              <div class="shape-chart-grid" id="haircutChart"></div>
+            </div>
+
+            <div class="knowledge-split" style="margin-top:10px">
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="eye"></i> Eyebrow shaping &amp; thickness</div>
+                <div class="tip-list" style="margin-top:10px">
+                  <div class="tip-item"><i data-lucide="ruler"></i><div><b>Map before you pluck.</b> Keep the inner edge roughly above the tear duct and the arch over the outer third of the iris. Remove only stray hairs below the main line — over-thinning reads harsh and ages the eye area.</div></div>
+                  <div class="tip-item"><i data-lucide="sparkles"></i><div><b>Thickness is mostly genetic.</b> Brow soap, tinting and a light pencil add density instantly. Castor oil is harmless but evidence for regrowth is weak; minoxidil is a drug and needs medical guidance.</div></div>
+                  <div class="tip-item"><i data-lucide="scissors"></i><div><b>Trim, don’t shave.</b> Brush hairs upward, trim only what extends beyond the natural line, then set with a clear or tinted brow gel. A monthly 10-minute tidy beats over-plucking once.</div></div>
+                </div>
+              </div>
+
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="user"></i> Beard &amp; stubble length guide</div>
+                <div style="margin-top:8px">
+                  <div class="routine-step"><div class="step-no" style="width:42px">0–1 mm</div><div class="step-body"><div class="step-title">Clean shave / shadow</div><div class="step-desc">Sharpest read of jaw and chin. Best if your jawline is already defined; exposes softness if not.</div></div></div>
+                  <div class="routine-step"><div class="step-no" style="width:42px">3–5 mm</div><div class="step-body"><div class="step-title">Short stubble</div><div class="step-desc">The universal sweet spot. Adds texture and a shadow that can widen a narrow jaw; keep the neckline clean.</div></div></div>
+                  <div class="routine-step"><div class="step-no" style="width:42px">6–10 mm</div><div class="step-body"><div class="step-title">Medium beard</div><div class="step-desc">Adds visual width and length to the lower third. Shape the cheek line naturally and taper the sideburns.</div></div></div>
+                  <div class="routine-step"><div class="step-no" style="width:42px">12–20 mm</div><div class="step-body"><div class="step-title">Full beard</div><div class="step-desc">Camouflages a weak chin or soft jaw. Keep it dense and squared at the corners; a wispy long beard reads unkempt.</div></div></div>
+                </div>
+                <p class="tiny" style="margin-top:9px">Neckline: about two fingers above the Adam's apple, following a shallow U — never a straight chinstrap. Wash 2–3×/week and moisturize the skin underneath.</p>
+              </div>
+            </div>
+
+            <div class="knowledge-grid" style="margin-top:10px">
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="droplet"></i> Scalp first</div><div class="k-body">Flakes and buildup flatten every style. Shampoo according to scalp oiliness (daily for very oily, 2–3×/week for dry), and use a <strong>leave-in conditioner</strong> if hair feels straw-like.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="flame"></i> Heat &amp; tension</div><div class="k-body">Use heat protectant and keep irons under 180 °C. Avoid tight styles that pull the hairline. <strong>Fibre clay or matte paste</strong> adds volume without shine; use a small amount on damp roots, then blow-dry.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="shield-check"></i> Hair loss honesty</div><div class="k-body">Pattern hair loss is medical. Minoxidil and finasteride are evidence-based but have real considerations — speak to a doctor. <strong>Rosemary oil</strong> has weak evidence; biotin only helps if you are deficient.</div></div>
+            </div>
+          </div>
+          <!-- TAB 3 -->
+          <div class="tab-panel" id="tab-debloat" role="tabpanel">
+            <div class="knowledge-grid">
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="utensils"></i> Sodium : potassium</div><div class="k-body">Aim under <strong>2,000–2,300 mg sodium</strong> and 3,500–4,700 mg potassium from food (potatoes, beans, spinach, bananas, yogurt). The <em>ratio</em> matters more than a single salty meal. Do not megadose potassium supplements.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="snowflake"></i> Cold exposure</div><div class="k-body">Thirty seconds of cold-water face immersion or a chilled compress for 5–10 minutes constricts superficial vessels and reduces morning puffiness temporarily. Never press ice directly on skin.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="bed-double"></i> Sleep elevation</div><div class="k-body">Raise the head of the bed <strong>10–15 cm</strong> (or use a wedge pillow) so fluid drains rather than pools. Protect 7–9 hours; alcohol and short sleep are the most reliable ways to wake up puffy.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="droplets"></i> Hydration consistency</div><div class="k-body">Under-drinking makes the body retain harder. Spread <strong>35 ml/kg</strong> across the day instead of chugging at night. Consistent water beats last-minute dehydration before a photo.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="waves"></i> Lymphatic drainage</div><div class="k-body">Feather-light gua sha strokes from the face center outward, then down the neck to the collarbone, 3–5 minutes. It moves interstitial fluid temporarily — it does not “detox” or burn fat.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="alert-triangle"></i> Carb &amp; alcohol timing</div><div class="k-body">Each gram of glycogen holds roughly 3 g of water. For a shoot or event, reduce alcohol and high-sodium restaurant food for 48 hours. Do not chronically dehydrate or cut carbs to chase a look.</div></div>
+            </div>
+
+            <div class="knowledge-split" style="margin-top:10px">
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="clock"></i> The 24-hour de-bloat protocol</div>
+                <div style="margin-top:8px">
+                  <div class="routine-step"><div class="step-no">AM</div><div class="step-body"><div class="step-title">Water + potassium first</div><div class="step-desc">500 ml water, then fruit or yogurt with breakfast. Ten minutes of easy movement before sitting down.</div></div></div>
+                  <div class="routine-step"><div class="step-no">AM</div><div class="step-body"><div class="step-title">Cold compress + light drainage</div><div class="step-desc">30–60 seconds cold splash, then gentle gua sha from mid-face outward and down the neck. SPF after.</div></div></div>
+                  <div class="routine-step"><div class="step-no">MID</div><div class="step-body"><div class="step-title">Walk after lunch</div><div class="step-desc">10 minutes of walking improves circulation and reduces the sedentary puffiness that builds by mid-afternoon.</div></div></div>
+                  <div class="routine-step"><div class="step-no">PM</div><div class="step-body"><div class="step-title">Stop salty snacks + alcohol</div><div class="step-desc">Dinner with protein, vegetables and a moderate carbohydrate portion. Last large water serving 90 minutes before bed.</div></div></div>
+                  <div class="routine-step"><div class="step-no">NIGHT</div><div class="step-body"><div class="step-title">Elevate + sleep on your back</div><div class="step-desc">Wedge or extra pillow under the mattress head. Side-sleeping can leave one side of the face puffy and creased.</div></div></div>
+                </div>
+              </div>
+
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="move-vertical"></i> Neck &amp; shoulder correction</div>
+                <div class="tip-list" style="margin-top:10px">
+                  <div class="tip-item"><i data-lucide="check"></i><div><b>Chin tucks:</b> 3 sets of 10, hold 5 seconds. Sit tall, glide the chin straight back — do not nod down. Daily.</div></div>
+                  <div class="tip-item"><i data-lucide="check"></i><div><b>Wall slides:</b> 2 sets of 10 with forearms on the wall, ribs down. Opens the chest and builds upper-back endurance.</div></div>
+                  <div class="tip-item"><i data-lucide="check"></i><div><b>Workspace:</b> screen top at eye level, elbows at 90°, feet flat. Take a 60-second posture reset every hour.</div></div>
+                  <div class="tip-item"><i data-lucide="info"></i><div><b>Honest limit:</b> better posture improves how the jaw and neck read in photos and can reduce neck tension, but it does not lengthen bone or “fix” a recessed chin.</div></div>
+                </div>
+                <details class="accordion" style="margin-top:10px">
+                  <summary><i data-lucide="dumbbell"></i> Weekly posture block <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+                  <div class="accordion-body">2× per week: 3×8 face pulls, 3×10 band pull-aparts, 3×30 s thoracic extension over a foam roller, 2×30 s pec stretch per side. Pair with 7,000–10,000 daily steps.</div>
+                </details>
+              </div>
+            </div>
+
+            <div class="knowledge-grid" style="margin-top:10px">
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="message-circle"></i> Oral / tongue posture</div><div class="k-body">Rest with <strong>lips sealed, teeth lightly apart, tongue flat against the palate, nasal breathing</strong>. This is normal posture, not an exercise. Swallow with the tongue, not the lips.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="alert-triangle"></i> Mewing, honestly</div><div class="k-body">There is no reliable evidence that tongue posture restructures adult facial bone. It may support tone and airway awareness. <strong>Avoid hard mewing</strong> or extreme chewing — TMJ pain is real.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="wind"></i> Breathe through the nose</div><div class="k-body">Chronic mouth breathing dries the mouth and can affect sleep. If you cannot breathe through your nose, see an ENT or allergist rather than forcing it.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="circle-help"></i> What does not work</div><div class="k-body">Jaw exercisers do not grow bone, face yoga will not create hollow cheeks, and “detox teas” are laxatives. Body fat, sleep, sodium consistency and grooming do the visible work.</div></div>
+            </div>
+          </div>
+
+          <!-- TAB 4 -->
+          <div class="tab-panel" id="tab-physique" role="tabpanel">
+            <div class="knowledge-split">
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="target"></i> Body fat &amp; facial definition</div>
+                <div class="panel-desc">Drag to see the typical relationship between leanness and jaw/cheek definition.</div>
+                <div class="bodyfat-dial" style="margin-top:10px">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="bodyfat-readout"><b id="bfValue">15</b><span>% body fat <em style="font-style:normal;color:var(--text-faint)">(estimated)</em></span></div>
+                    <span class="badge badge-violet" id="bfBadge">Lean</span>
+                  </div>
+                  <div class="bodyfat-figure" id="bfFigure" aria-hidden="true">
+                    <span class="bodyfat-bar" style="height:38%"></span><span class="bodyfat-bar" style="height:46%"></span><span class="bodyfat-bar" style="height:53%"></span><span class="bodyfat-bar" style="height:61%"></span><span class="bodyfat-bar" style="height:70%"></span><span class="bodyfat-bar" style="height:78%"></span><span class="bodyfat-bar" style="height:86%"></span><span class="bodyfat-bar" style="height:93%"></span><span class="bodyfat-bar" style="height:100%"></span><span class="bodyfat-bar" style="height:92%"></span>
+                  </div>
+                  <input type="range" id="bfSlider" min="8" max="30" step="1" value="15" aria-label="Estimated body fat percentage" />
+                  <div class="flex justify-between tiny mono" style="margin-top:2px"><span>8%</span><span>19%</span><span>30%</span></div>
+                  <div class="conflict-verdict safe" id="bfVerdict" style="margin-top:10px" aria-live="polite"></div>
+                </div>
+                <p class="tiny" style="margin-top:9px">Visual estimates are rough. Use a consistent method (calipers, DEXA, or trended waist + photos) and never chase sub-10% body fat without medical supervision.</p>
+              </div>
+
+              <div class="routine-card">
+                <div class="panel-title" style="font-size:12px"><i data-lucide="palette"></i> Seasonal color analysis</div>
+                <div class="panel-desc">Find the undertone and contrast that make your skin look clearest.</div>
+                <div style="margin-top:10px">
+                  <div class="label" style="margin-bottom:5px">Undertone</div>
+                  <div class="segmented" id="undertoneControl" role="group" aria-label="Skin undertone">
+                    <button type="button" data-undertone="cool">Cool</button>
+                    <button type="button" data-undertone="warm">Warm</button>
+                    <button type="button" class="active" data-undertone="neutral">Neutral / olive</button>
+                  </div>
+                  <div class="label" style="margin:10px 0 5px">Natural contrast</div>
+                  <div class="segmented" id="contrastControl" role="group" aria-label="Natural contrast">
+                    <button type="button" class="active" data-contrast="high">High (dark hair / bright eyes)</button>
+                    <button type="button" data-contrast="low">Low (soft, blended)</button>
+                  </div>
+                  <div class="season-result" id="seasonResult" style="margin-top:12px" aria-live="polite"></div>
+                </div>
+                <p class="tiny" style="margin-top:9px">Test in daylight with no makeup. If gold and silver both work, you are likely neutral — choose by contrast and preference.</p>
+              </div>
+            </div>
+
+            <div class="knowledge-grid" style="margin-top:10px">
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="shirt"></i> Shoulders &amp; sleeves</div><div class="k-body">The shoulder seam should sit at the edge of the shoulder bone. Sleeves ending at the widest part of the bicep make arms look smaller; ending just below looks cleaner. Tailor the waist before buying oversized.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="ruler"></i> Length &amp; break</div><div class="k-body">Trousers should break once, lightly, on the shoe. A <strong>slight taper</strong> from knee to hem reads sharper than a wide stack. High-rise trousers lengthen the leg line; avoid pooling fabric at the ankle.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="layers"></i> Layer &amp; proportion</div><div class="k-body">One focal point per outfit. Keep the outer layer slightly shorter than the inner, show a little cuff, and match leather tones. Monochrome or analogous neutrals make almost any body type look taller.</div></div>
+              <div class="knowledge-card"><div class="k-title"><i data-lucide="heart-pulse"></i> Leanness honesty</div><div class="k-body">Hollow cheeks and a cut jawline require low facial fat, which is largely genetic in distribution. A <strong>slow 0.5–1% body-weight loss per week</strong>, 1.8–2.2 g/kg protein and resistance training preserve muscle while leaning out.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p class="tiny">Acendmax protocols are educational, not medical advice. Persistent acne, hair loss or sleep problems deserve a clinician.</p>
+        <p class="tiny mono">CONSISTENCY &gt; INTENSITY</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Custom habit modal -->
+  <div class="modal" id="habitModal" hidden role="presentation">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="habitModalTitle">Add a custom habit</h2>
+          <p class="modal-desc">It joins your daily routine and counts toward the streak.</p>
+        </div>
+        <button class="modal-close" type="button" data-modal-close aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <form id="customHabitForm" class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="label" for="customHabitLabel">Habit name</label>
+            <input class="input" id="customHabitLabel" name="label" maxlength="70" required placeholder="e.g. 10-minute mobility flow" />
+          </div>
+          <div class="field">
+            <label class="label" for="customHabitPeriod">Routine</label>
+            <select class="select" id="customHabitPeriod" name="period">
+              <option value="morning">Morning</option>
+              <option value="daytime" selected>Daytime</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="customHabitDesc">Short note <span style="text-transform:none;letter-spacing:0;color:var(--text-faint)">(optional)</span></label>
+            <input class="input" id="customHabitDesc" name="desc" maxlength="160" placeholder="Why it matters or how to do it" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" type="button" data-modal-close>Cancel</button>
+          <button class="btn btn-violet" type="submit"><i data-lucide="plus"></i> Add habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var SHAPES = {
+        Oval: {
+          tagline: 'Balanced proportions',
+          hallmark: 'Balanced length-to-width with a gently tapered jaw.',
+          hairBest: 'Textured crop, side part, medium layers — most cuts work.',
+          hairAvoid: 'Heavy bowl fringe or styles that hide the whole forehead.',
+          beard: 'Light stubble or a short, shaped beard; keep the neckline crisp.',
+          glasses: 'Rectangular or wayfarer frames add structure without competing.'
+        },
+        Square: {
+          tagline: 'Strong, angular frame',
+          hallmark: 'Strong jaw and forehead of similar width, with a shorter midface.',
+          hairBest: 'Textured fringe, soft side part or layered crop to soften corners.',
+          hairAvoid: 'Flat-top or blunt straight bangs that emphasize the boxiness.',
+          beard: 'Short stubble with rounded edges; avoid a hard chinstrap.',
+          glasses: 'Round or oval thin frames soften a squared jaw.'
+        },
+        Rectangle: {
+          tagline: 'Long, straight frame',
+          hallmark: 'Long face with fairly straight sides and a strong jaw.',
+          hairBest: 'Side part or medium-length waves with width at the temples.',
+          hairAvoid: 'Tall quiffs or tight fades with height on top — they lengthen the face.',
+          beard: 'Fuller cheeks, short chin beard; avoid extending the chin line.',
+          glasses: 'Oversized or round frames with depth break the vertical length.'
+        },
+        Round: {
+          tagline: 'Soft, curved outline',
+          hallmark: 'Similar face length and width with soft jaw corners.',
+          hairBest: 'High fade, textured top, angular fringe or pompadour for verticality.',
+          hairAvoid: 'Bowl cuts, chin-length styles or volume at the sides.',
+          beard: 'Squared beard corners add structure; keep cheeks close.',
+          glasses: 'Angular, rectangular or geometric frames sharpen the outline.'
+        },
+        Heart: {
+          tagline: 'Wide top, tapered chin',
+          hallmark: 'Wider forehead and cheekbones tapering to a narrow chin.',
+          hairBest: 'Curtain fringe, side-swept layers or medium length to balance the forehead.',
+          hairAvoid: 'Slicked-back high volume or very tight sides with a tall top.',
+          beard: 'Light jaw and chin beard adds width to the lower third.',
+          glasses: 'Bottom-heavy or rimless frames draw the eye down.'
+        },
+        Diamond: {
+          tagline: 'Cheekbone-dominant',
+          hallmark: 'Cheekbones are the widest point; forehead and jaw are narrower.',
+          hairBest: 'Textured fringe or a side part with volume at the temples.',
+          hairAvoid: 'Slick-backs and overly tight sides that expose the cheek width.',
+          beard: 'Short beard with squared jaw corners and a low cheek line.',
+          glasses: 'Cat-eye, oval or browline frames widen the upper face.'
+        }
+      };
+
+      var ROUTINES = {
+        oily: {
+          label: 'Oily',
+          am: [
+            { t: 'Gel cleanser', d: 'Salicylic or gentle foaming cleanser. Do not strip until tight.' },
+            { t: 'Niacinamide 5–10%', d: 'Oil control and barrier support. Pat in, wait 60 seconds.' },
+            { t: 'Light gel moisturizer', d: 'Hydration without heavy occlusives.' },
+            { t: 'SPF 50 fluid', d: 'Oil-free, non-comedogenic. Two finger-lengths for the face and neck.' }
+          ],
+          pm: [
+            { t: 'Oil cleanse + gel cleanse', d: 'Remove sunscreen and sebum without scrubbing.' },
+            { t: 'Salicylic acid 2%', d: 'Three nights per week to start; do not stack with retinoids.' },
+            { t: 'Oil-free moisturizer', d: 'Look for glycerin and ceramides, not coconut oil.' }
+          ]
+        },
+        dry: {
+          label: 'Dry',
+          am: [
+            { t: 'Cream cleanser', d: 'Rinse with lukewarm water; skip foaming cleansers in winter.' },
+            { t: 'Hydrating toner', d: 'Apply to damp skin, then seal immediately.' },
+            { t: 'Vitamin C (optional)', d: 'Use a gentle derivative if L-ascorbic stings.' },
+            { t: 'Ceramide cream + SPF', d: 'A moisturizing SPF 50 beats a thin fluid.' }
+          ],
+          pm: [
+            { t: 'Balm cleanser', d: 'Massage 30 seconds, remove with a soft cloth.' },
+            { t: 'Hyaluronic serum on damp skin', d: 'Follow immediately with cream so it does not draw water out.' },
+            { t: 'Retinoid 2×/week', d: 'Buffer with moisturizer first if you are new to it.' },
+            { t: 'Ceramide cream + squalane', d: 'Seal the barrier; add petrolatum on very dry patches.' }
+          ]
+        },
+        combination: {
+          label: 'Combination',
+          am: [
+            { t: 'Gel cleanser', d: 'Focus on the T-zone; be gentle on the cheeks.' },
+            { t: 'Niacinamide serum', d: 'Balances oil where needed without drying the cheeks.' },
+            { t: 'Light moisturizer', d: 'Gel-cream texture; more on dry areas if needed.' },
+            { t: 'SPF 50', d: 'Every morning, even when cloudy.' }
+          ],
+          pm: [
+            { t: 'Double cleanse', d: 'Balm on makeup/SPF days, then a gentle gel.' },
+            { t: 'BHA on the T-zone', d: '2–3 nights per week; avoid the dry cheeks.' },
+            { t: 'Ceramide cream', d: 'Apply slightly thicker on dry areas.' },
+            { t: 'Retinoid 3×/week', d: 'On alternate nights from BHA. Moisturize after.' }
+          ]
+        },
+        acne: {
+          label: 'Acne-prone',
+          am: [
+            { t: 'Gentle salicylic cleanser', d: 'Do not scrub active breakouts.' },
+            { t: 'Azelaic acid or niacinamide', d: 'One active, not both, while your skin adjusts.' },
+            { t: 'Oil-free moisturizer', d: 'Barrier repair matters even with oily skin.' },
+            { t: 'Non-comedogenic SPF 50', d: 'Some filters can pill; test before a big day.' }
+          ],
+          pm: [
+            { t: 'Gentle cleanse', d: 'Remove sweat and sunscreen; avoid over-washing.' },
+            { t: 'Adapalene (or prescribed retinoid)', d: 'Pea-sized amount, whole face, 3 nights per week to start. Not with BP at the same time.' },
+            { t: 'Benzoyl peroxide spot treatment', d: 'Only on inflamed spots; it bleaches fabric.' },
+            { t: 'Moisturizer', d: 'If irritation is strong, pause the active and repair for a week.' }
+          ]
+        }
+      };
+
+      var CONFLICTS = {
+        'aha|retinol': ['warn', 'Same-night acids + retinoids stack exfoliation and cell turnover. Alternate nights and moisturize; do not chase a tingle.'],
+        'bha|retinol': ['warn', 'BHA and retinoids can over-exfoliate together. Alternate nights and keep the rest of the routine boring.'],
+        'bp|retinol': ['danger', 'Benzoyl peroxide can inactivate some retinoids and the pair is irritating. Use BP in the morning and the retinoid at night, or alternate.'],
+        'bp|vitc': ['warn', 'Benzoyl peroxide can oxidize vitamin C. Use vitamin C in the morning and BP at night, never layered together.'],
+        'retinol|vitc': ['warn', 'Classic AM/PM split: vitamin C in the morning, retinoid at night. Layering both increases irritation.'],
+        'aha|vitc': ['warn', 'Low-pH vitamin C plus an acid can sting. Separate them into AM/PM or alternate days.'],
+        'bha|vitc': ['warn', 'Possible stinging in sensitive skin. Use vitamin C in the morning and BHA at night.'],
+        'copper|vitc': ['danger', 'Strong vitamin C can destabilize copper peptides. Keep them in separate routines.'],
+        'aha|copper': ['warn', 'Acids may degrade copper peptides. Apply them at different times of day.'],
+        'bha|copper': ['warn', 'Acids may degrade copper peptides. Apply them at different times of day.'],
+        'copper|retinol': ['warn', 'Use copper peptides in the morning and retinoids at night to protect both formulas.'],
+        'aha|bha': ['warn', 'Two exfoliants at once is usually too much. Alternate nights instead of stacking.'],
+        'azelaic|retinol': ['safe', 'Generally compatible. Introduce the retinoid slowly and moisturize; azelaic can reduce redness.'],
+        'azelaic|aha': ['warn', 'Both can sting. Introduce one at a time and pause if the skin barrier feels compromised.'],
+        'azelaic|bha': ['warn', 'Both can sting. Introduce one at a time and pause if irritated.'],
+        'aha|bp': ['warn', 'Benzoyl peroxide plus acids is drying. Alternate and moisturize; do not layer on active breakouts.'],
+        'bha|bp': ['warn', 'Benzoyl peroxide plus acids is drying. Alternate and moisturize.'],
+        'bp|aha': ['warn', 'Benzoyl peroxide plus acids is drying. Alternate and moisturize; do not layer on active breakouts.'],
+        'bp|bha': ['warn', 'Benzoyl peroxide plus acids is drying. Alternate and moisturize.'],
+        'niacinamide|vitc': ['safe', 'Fine together at cosmetic concentrations. The old “they cancel out” claim comes from unstable lab conditions.'],
+        'niacinamide|retinol': ['safe', 'Niacinamide buffers retinoid irritation well. Layer niacinamide first, then the retinoid.'],
+        'niacinamide|aha': ['safe', 'Compatible. Keep the acid frequency moderate and moisturize.'],
+        'niacinamide|bha': ['safe', 'Compatible. Niacinamide can support the barrier while BHA works.'],
+        'niacinamide|bp': ['safe', 'Often paired in acne routines. Moisturize to offset BP dryness.'],
+        'niacinamide|copper': ['safe', 'Compatible; no meaningful conflict at normal concentrations.'],
+        'niacinamide|azelaic': ['safe', 'A common, well-tolerated pair for redness and oil control.'],
+        'azelaic|bp': ['safe', 'Frequently prescribed together for acne. Follow your dermatologist if you are using prescription products.'],
+        'copper|azelaic': ['safe', 'No significant conflict. Introduce one new product at a time.'],
+        'aha|azelaic': ['warn', 'Both can sting. Introduce one at a time.'],
+        'vitc|azelaic': ['safe', 'Compatible; vitamin C AM and azelaic can be AM or PM.'],
+        'bha|azelaic': ['warn', 'Both can sting. Introduce one at a time.']
+      };
+
+      var SEASONS = {
+        winter: {
+          name: 'Winter',
+          meta: 'Cool · high contrast',
+          blurb: 'Clear jewel tones, true black and icy white make your skin look sharpest. Avoid warm, dusty colors that muddy the contrast.',
+          colors: ['#0f172a', '#1e293b', '#7f1d1d', '#831843', '#f8fafc', '#94a3b8'],
+          metals: 'Silver, platinum, white gold',
+          avoid: 'Mustard, peach, rust, warm beige'
+        },
+        summer: {
+          name: 'Summer',
+          meta: 'Cool · soft contrast',
+          blurb: 'Soft cool neutrals, dusty blues and rose tones blend with your natural contrast. Avoid harsh black and neon near the face.',
+          colors: ['#64748b', '#94a3b8', '#cbd5e1', '#a5b4fc', '#f9a8d4', '#e2e8f0'],
+          metals: 'Silver, rose gold',
+          avoid: 'Neon orange, pure black, warm mustard'
+        },
+        spring: {
+          name: 'Spring',
+          meta: 'Warm · clear contrast',
+          blurb: 'Bright warm colors with clarity — coral, leaf green and turquoise — echo your natural brightness. Avoid dusty, heavy shades.',
+          colors: ['#f59e0b', '#f97316', '#84cc16', '#06b6d4', '#fef3c7', '#fb7185'],
+          metals: 'Yellow gold, bright brass',
+          avoid: 'Charcoal, dusty mauve, icy silver'
+        },
+        autumn: {
+          name: 'Autumn',
+          meta: 'Warm · muted contrast',
+          blurb: 'Rich earth tones, olive, terracotta and cream sit naturally with a warm, muted palette. Avoid icy pastels and stark white.',
+          colors: ['#92400e', '#b45309', '#65a30d', '#a16207', '#78350f', '#d6d3d1'],
+          metals: 'Gold, bronze, copper',
+          avoid: 'Icy pink, electric blue, stark white'
+        }
+      };
+
+      var currentTab = 'tab-skincare';
+      var season = { undertone: 'neutral', contrast: 'high' };
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.AppStore) return;
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = UI.escapeHtml;
+
+        /* ---------- face shape banner ---------- */
+        function renderShape() {
+          var profile = AppStore.get().profile;
+          var shape = profile.faceShape;
+          var mode = profile.faceShapeMode === 'manual' ? 'manual' : 'auto';
+          var latest = AppStore.latestScan();
+          var autoShape = latest && latest.faceShape ? latest.faceShape : null;
+          var guide = shape ? SHAPES[shape] : null;
+          var autoOption = $('shapeSelect').querySelector('option[value=""]');
+          if (autoOption) autoOption.textContent = 'Auto' + (autoShape ? ': ' + autoShape : ': not set');
+          $('shapeSelect').value = mode === 'manual' ? (shape || '') : '';
+          $('hairShapeBadge').textContent = shape || 'All shapes';
+          if (guide) {
+            $('shapeBannerTitle').textContent = shape + ': ' + guide.tagline;
+            $('shapeBannerSub').textContent = guide.hallmark + ' Recommendations are heuristics — adapt them to your hair type and lifestyle.';
+            $('shapeBannerTags').innerHTML =
+              '<span class="badge badge-violet"><i data-lucide="sparkles"></i> ' + esc(shape) + ' protocol</span>' +
+              '<span class="badge">' + (mode === 'manual' ? 'Manual choice' : 'Auto from latest scan') + '</span>' +
+              '<span class="badge">Hair mapped</span><span class="badge">Beard mapped</span><span class="badge">Frames mapped</span>';
+            $('shapeRecs').innerHTML =
+              recCard('scissors', 'Hairstyle', 'Best: ' + guide.hairBest + ' Avoid: ' + guide.hairAvoid) +
+              recCard('user', 'Facial hair', guide.beard) +
+              recCard('glasses', 'Eyewear', guide.glasses);
+          } else {
+            $('shapeBannerTitle').textContent = 'No face shape saved';
+            $('shapeBannerSub').textContent = 'Run the AI scan for an automatic read, or pick your shape above. The choice drives the haircut, beard and eyewear guidance below.';
+            $('shapeBannerTags').innerHTML =
+              '<span class="badge badge-violet"><i data-lucide="sparkles"></i> Personalize</span>' +
+              '<span class="badge badge-slate">Hair</span><span class="badge badge-slate">Facial hair</span><span class="badge badge-slate">Eyewear</span>';
+            $('shapeRecs').innerHTML =
+              recCard('scissors', 'Hairstyle', 'Set a face shape to map cuts that balance your outline.') +
+              recCard('user', 'Facial hair', 'Length and neckline guidance appears once a shape is saved.') +
+              recCard('glasses', 'Eyewear', 'Frame shapes that complement your proportions appear here.') ;
+          }
+          renderHaircutChart(shape);
+          UI.refreshIcons();
+        }
+        function recCard(iconName, title, body) {
+          return '<div class="knowledge-card shape-rec"><div class="k-title"><i data-lucide="' + iconName + '"></i> ' + esc(title) + '</div><div class="k-body">' + esc(body) + '</div></div>';
+        }
+        function renderHaircutChart(activeShape) {
+          $('haircutChart').innerHTML = Object.keys(SHAPES).map(function (name) {
+            var g = SHAPES[name];
+            return '<div class="shape-chart-card' + (name === activeShape ? ' is-current' : '') + '" data-shape="' + name + '">' +
+              '<div class="shape-chart-head"><span>' + name + '</span>' + (name === activeShape ? '<span class="badge badge-violet">Your shape</span>' : '') + '</div>' +
+              '<p><b>Best:</b> ' + esc(g.hairBest) + '</p><p><b>Avoid:</b> ' + esc(g.hairAvoid) + '</p></div>';
+          }).join('');
+        }
+
+        /* ---------- habits ---------- */
+        var PERIODS = {
+          morning: { label: 'Morning', icon: 'sunrise', accent: '#a97723', soft: 'var(--ochre-soft)' },
+          daytime: { label: 'Daytime', icon: 'sun', accent: '#2548c8', soft: 'var(--cobalt-soft)' },
+          evening: { label: 'Evening', icon: 'moon', accent: '#cf4b2e', soft: 'var(--persimmon-soft)' }
+        };
+
+        function renderHabits() {
+          var all = AppStore.habits();
+          var day = AppStore.get().today;
+          var stats = AppStore.habitStats();
+          var pct = Math.round(stats.pct);
+          $('habitBadge').textContent = stats.done + ' / ' + stats.total;
+          $('habitCount').textContent = pct + '%';
+          $('habitProgress').style.width = Math.min(100, stats.pct) + '%';
+          $('protocolBadge').textContent = pct + '% today';
+          var streak = AppStore.streak();
+          $('streakBadge').textContent = streak.current + ' day streak';
+
+          $('habitColumns').innerHTML = Object.keys(PERIODS).map(function (period) {
+            var meta = PERIODS[period];
+            var habits = all.filter(function (h) { return h.period === period; });
+            var done = habits.filter(function (h) { return day.habits[h.id]; }).length;
+            return '<div class="habit-group">' +
+              '<div class="habit-group-head" style="--group-accent:' + meta.accent + ';--group-soft:' + meta.soft + '">' +
+              '<span class="icon"><i data-lucide="' + meta.icon + '"></i></span>' +
+              '<span class="name">' + meta.label + '</span>' +
+              '<span class="count">' + done + '/' + habits.length + '</span></div>' +
+              habits.map(function (habit) {
+                var isDone = !!day.habits[habit.id];
+                return '<div class="habit-row' + (isDone ? ' is-done' : '') + '" data-habit-row data-habit-id="' + esc(habit.id) + '">' +
+                  '<button class="habit-check' + (isDone ? ' is-done' : '') + '" type="button" aria-pressed="' + isDone + '" aria-label="Toggle ' + esc(habit.label) + '"><i data-lucide="check"></i></button>' +
+                  '<div class="habit-body"><div class="habit-name">' + esc(habit.label) + '</div><div class="habit-desc">' + esc(habit.desc) + '</div></div>' +
+                  (habit.custom ? '<button class="habit-remove" type="button" data-remove-habit="' + esc(habit.id) + '" aria-label="Remove custom habit"><i data-lucide="trash-2"></i></button>' : '') +
+                  '</div>';
+              }).join('') +
+              '</div>';
+          }).join('');
+          UI.refreshIcons();
+        }
+
+        /* ---------- skincare ---------- */
+        function renderSkinType() {
+          var type = AppStore.get().profile.skinType || 'combination';
+          var data = ROUTINES[type] || ROUTINES.combination;
+          Array.prototype.forEach.call(document.querySelectorAll('#skinTypeControl [data-skin]'), function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-skin') === type);
+          });
+          $('skinTypeBadge').textContent = data.label;
+          function steps(list, iconName, title) {
+            return '<div><div class="label" style="display:flex;align-items:center;gap:5px"><i data-lucide="' + iconName + '" style="width:11px;height:11px"></i> ' + title + '</div>' +
+              list.map(function (step, index) {
+                return '<div class="routine-step"><div class="step-no">' + String(index + 1).padStart(2, '0') + '</div><div class="step-body"><div class="step-title">' + esc(step.t) + '</div><div class="step-desc">' + esc(step.d) + '</div></div></div>';
+              }).join('') + '</div>';
+          }
+          $('routineOutput').innerHTML = steps(data.am, 'sun', 'Morning') + steps(data.pm, 'moon', 'Evening');
+          UI.refreshIcons();
+        }
+
+        var INGREDIENT_NAMES = {
+          vitc: 'Vitamin C', retinol: 'Retinol', aha: 'AHA', bha: 'BHA', bp: 'Benzoyl peroxide',
+          niacinamide: 'Niacinamide', copper: 'Copper peptides', azelaic: 'Azelaic acid'
+        };
+        function renderConflict() {
+          var a = $('ingredientA').value,
+              b = $('ingredientB').value;
+          var entry;
+          if (a === b) entry = ['safe', 'One product is enough. Layering the same active twice adds irritation risk without extra benefit.'];
+          else entry = CONFLICTS[[a, b].sort().join('|')] || CONFLICTS[a + '|' + b] || ['safe', 'No significant conflict at normal cosmetic concentrations. Introduce one new product at a time, patch-test, and protect the barrier.'];
+          var box = $('conflictVerdict');
+          box.className = 'conflict-verdict ' + entry[0];
+          box.innerHTML = '<b>' + esc(INGREDIENT_NAMES[a] + ' + ' + INGREDIENT_NAMES[b]) + '</b> — ' + esc(entry[1]);
+        }
+
+        /* ---------- knowledge tabs ---------- */
+        function activateTab(id) {
+          if (!document.getElementById(id)) return;
+          currentTab = id;
+          Array.prototype.forEach.call(document.querySelectorAll('#knowledgeTabs [data-tab-target]'), function (btn) {
+            var active = btn.getAttribute('data-tab-target') === id;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('#knowledgeTabs ~ div > .tab-panel, .tab-panel'), function (panel) {
+            panel.classList.toggle('is-active', panel.id === id);
+          });
+        }
+
+        /* ---------- body fat ---------- */
+        function renderBodyFat() {
+          var value = Number($('bfSlider').value);
+          $('bfValue').textContent = value;
+          var bars = $('bfFigure').children;
+          var lit = Math.round(((30 - value) / 22) * bars.length);
+          for (var i = 0; i < bars.length; i++) bars[i].classList.toggle('is-active', i < lit);
+          var badge, verdict, level;
+          if (value < 10) {
+            badge = 'Stage lean'; level = 'warn';
+            verdict = 'Very low body fat. Facial definition is maximal, but low energy, poor sleep, hormonal disruption and loss of libido are common. Most people cannot sustain this and it is not recommended without medical supervision.';
+            $('bfBadge').className = 'badge badge-rose';
+          } else if (value <= 14) {
+            badge = 'Athletic'; level = 'safe';
+            verdict = 'Athletic range. Jawline and hollow cheeks are usually pronounced, and this is where most men see the biggest facial return per kilo. Keep protein high and lose slowly.';
+            $('bfBadge').className = 'badge badge-violet';
+          } else if (value <= 19) {
+            badge = 'Lean'; level = 'safe';
+            verdict = 'Lean. The jawline is usually visible in good light, with a softer lower face than at 12–14%. A slow 3–5 kg reduction often changes the facial read noticeably.';
+            $('bfBadge').className = 'badge badge-violet';
+          } else if (value <= 24) {
+            badge = 'Average'; level = 'warn';
+            verdict = 'Average range. Facial definition is reduced and the neck and lower cheeks soften first. Prioritize protein, resistance training and a sustainable deficit rather than crash dieting.';
+            $('bfBadge').className = 'badge badge-amber';
+          } else {
+            badge = 'Higher range'; level = 'warn';
+            verdict = 'Higher range. Focus on health markers, sleep and consistent habits. Facial change usually follows 4–6 kg of loss; aggressive cuts tend to rebound.';
+            $('bfBadge').className = 'badge badge-slate';
+          }
+          $('bfBadge').textContent = badge;
+          $('bfVerdict').className = 'conflict-verdict ' + level;
+          $('bfVerdict').textContent = verdict;
+        }
+
+        /* ---------- seasonal palette ---------- */
+        function renderSeason() {
+          var key;
+          if (season.undertone === 'warm') key = season.contrast === 'high' ? 'spring' : 'autumn';
+          else key = season.contrast === 'high' ? 'winter' : 'summer';
+          var data = SEASONS[key];
+          var neutralNote = season.undertone === 'neutral'
+            ? '<p class="tiny" style="margin-top:6px">Neutral and olive undertones borrow from adjacent seasons. Test the palette near your face in daylight; if gold and silver both work, choose by contrast and preference.</p>'
+            : '';
+          $('seasonResult').innerHTML =
+            '<div class="flex items-start justify-between gap-2"><div>' +
+            '<div class="season-name">' + data.name + '</div>' +
+            '<div class="tiny mono" style="margin-top:2px;color:var(--persimmon);letter-spacing:.02em">' + esc(data.meta) + '</div></div>' +
+            '<span class="badge badge-violet">Palette</span></div>' +
+            '<p class="tiny" style="margin-top:8px">' + esc(data.blurb) + '</p>' +
+            '<div class="palette-wrap"><div class="palette">' + data.colors.map(function (color) {
+              return '<span class="swatch" style="background:' + color + '" title="' + color + '"><span>' + color.replace('#', '') + '</span></span>';
+            }).join('') + '</div></div>' +
+            '<div class="season-meta"><span><b>Metals</b> ' + esc(data.metals) + '</span><span><b>Avoid</b> ' + esc(data.avoid) + '</span></div>' + neutralNote;
+        }
+
+        /* ---------- modal + events ---------- */
+        $('customHabitForm').addEventListener('submit', function (event) {
+          event.preventDefault();
+          var result = AppStore.addCustomHabit({
+            label: $('customHabitLabel').value,
+            period: $('customHabitPeriod').value,
+            desc: $('customHabitDesc').value
+          });
+          if (!result.ok) {
+            UI.toast(result.error, 'error', 'Could not add habit');
+            return;
+          }
+          UI.closeModal('habitModal');
+          event.target.reset();
+          UI.toast(result.habit.label + ' added to your ' + result.habit.period + ' routine.', 'success', 'Custom habit added');
+        });
+
+        $('shapeSelect').addEventListener('change', function () {
+          var value = $('shapeSelect').value || null;
+          var result = AppStore.setFaceShape(value);
+          if (!result.ok) { UI.toast(result.error, 'error'); return; }
+          if (!value) {
+            UI.toast(result.shape ? 'Auto mode is using your latest ' + result.shape + ' scan.' : 'Auto mode is on — run a scan or choose a shape.', 'info', 'Shape updated');
+          } else {
+            UI.toast(value + ' shape saved as a manual choice. New scans will not overwrite it.', 'info', 'Shape updated');
+          }
+        });
+
+        $('habitColumns').addEventListener('click', function (event) {
+          var remove = event.target.closest('[data-remove-habit]');
+          if (remove) {
+            event.preventDefault();
+            var id = remove.getAttribute('data-remove-habit');
+            var habit = AppStore.habits().filter(function (h) { return h.id === id; })[0];
+            UI.confirm({
+              title: 'Remove this habit?',
+              message: '“' + (habit ? habit.label : 'Custom habit') + '” will be removed from your routine. This cannot be undone.',
+              confirmText: 'Remove habit',
+              danger: true
+            }).then(function (confirmed) {
+              if (!confirmed) return;
+              var result = AppStore.removeCustomHabit(id);
+              if (result.ok) UI.toast('Custom habit removed.', 'info');
+              else UI.toast(result.error, 'error');
+            });
+            return;
+          }
+          var row = event.target.closest('[data-habit-row]');
+          if (!row) return;
+          var habitId = row.getAttribute('data-habit-id');
+          var result = AppStore.toggleHabit(habitId);
+          if (!result.ok) { UI.toast(result.error, 'error'); return; }
+          UI.toast(result.done ? 'Habit complete. ' + result.stats.done + '/' + result.stats.total + ' today.' : 'Habit unchecked.', result.done ? 'success' : 'info');
+        });
+
+        $('skinTypeControl').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-skin]');
+          if (!btn) return;
+          var type = btn.getAttribute('data-skin');
+          var result = AppStore.updateProfile({ skinType: type });
+          if (!result.ok) UI.toast(result.error, 'error');
+          else UI.toast('Routine rebuilt for ' + ROUTINES[type].label.toLowerCase() + ' skin.', 'info', 'Skin profile saved');
+        });
+
+        $('ingredientA').addEventListener('change', renderConflict);
+        $('ingredientB').addEventListener('change', renderConflict);
+        $('bfSlider').addEventListener('input', renderBodyFat);
+
+        $('undertoneControl').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-undertone]');
+          if (!btn) return;
+          season.undertone = btn.getAttribute('data-undertone');
+          Array.prototype.forEach.call(document.querySelectorAll('#undertoneControl button'), function (b) { b.classList.toggle('active', b === btn); });
+          renderSeason();
+        });
+        $('contrastControl').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-contrast]');
+          if (!btn) return;
+          season.contrast = btn.getAttribute('data-contrast');
+          Array.prototype.forEach.call(document.querySelectorAll('#contrastControl button'), function (b) { b.classList.toggle('active', b === btn); });
+          renderSeason();
+        });
+
+        $('knowledgeTabs').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-tab-target]');
+          if (btn) activateTab(btn.getAttribute('data-tab-target'));
+        });
+
+        function renderAll() {
+          renderShape();
+          renderHabits();
+          renderSkinType();
+        }
+
+        AppStore.subscribe(function (detail) {
+          var type = detail && detail.type;
+          if (['habits', 'profile', 'face-shape', 'import', 'reset', 'external', 'rollover', 'scan', 'water'].indexOf(type) >= 0) renderAll();
+        });
+
+        renderAll();
+        renderConflict();
+        renderBodyFat();
+        renderSeason();
+        if (location.hash && document.getElementById(location.hash.slice(1))) activateTab(location.hash.slice(1));
+        UI.refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Face analysis</title>
+  <meta name="description" content="Run a private 478-landmark facial geometry analysis in your browser with MediaPipe. Symmetry, thirds, canthal tilt and jaw ratios." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        colors: { ink: '#191d18', paper: '#fbfcf6', sheet: '#f5f6ef', cobalt: '#2548c8', persimmon: '#cf4b2e' },
+        fontFamily: { sans: ['Archivo', 'system-ui', 'sans-serif'], serif: ['"Instrument Serif"', 'Georgia', 'serif'], mono: ['Archivo', 'ui-sans-serif', 'sans-serif'] }
+      } }
+    };
+  </script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <header class="page-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Facial geometry</div>
+          <h1 class="page-title">Face analysis</h1>
+          <p class="page-sub">478 3D landmarks, four geometric indices and a transparent composite score. Everything runs on-device — your photo never leaves this browser tab.</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-cyan"><i data-lucide="cpu"></i> On-device inference</span>
+          <a class="btn btn-outline btn-sm" href="#history"><i data-lucide="history"></i> Scan history</a>
+        </div>
+      </header>
+
+      <section class="analyzer-grid" aria-label="Face scan workspace">
+        <!-- Input -->
+        <div class="panel panel-pad">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title"><i data-lucide="image-plus"></i> Input source</div>
+              <div class="panel-desc">Front-facing, neutral expression, even light, eyes level.</div>
+            </div>
+            <span class="badge badge-slate" id="inputBadge">Standby</span>
+          </div>
+
+          <div class="segmented cyan" id="inputMode" role="tablist" aria-label="Input mode">
+            <button type="button" class="active" data-mode="upload" role="tab" aria-selected="true">Upload photo</button>
+            <button type="button" data-mode="camera" role="tab" aria-selected="false">Live camera</button>
+          </div>
+
+          <div id="uploadMode" style="margin-top:14px">
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload a face photo">
+              <input id="faceFile" type="file" accept="image/*" class="sr-only" aria-label="Choose a face photo file" />
+              <span class="dropzone-icon"><i data-lucide="scan-face"></i></span>
+              <div class="dropzone-title">Drop a front-facing photo</div>
+              <div class="dropzone-sub">JPG, PNG or WebP up to 20 MB. The image is processed locally and never uploaded.</div>
+              <div class="dropzone-actions">
+                <button class="btn btn-cyan btn-sm" type="button" id="browseBtn"><i data-lucide="folder-open"></i> Choose photo</button>
+                <button class="btn btn-outline btn-sm" type="button" id="startCamBtn"><i data-lucide="camera"></i> Use camera</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="cameraMode" hidden style="margin-top:14px">
+            <div class="webcam-frame">
+              <video id="webcam" autoplay playsinline muted></video>
+              <canvas id="liveMesh" class="webcam-mesh" aria-hidden="true"></canvas>
+              <div class="align-oval" aria-hidden="true"></div>
+              <div class="webcam-tip"><i data-lucide="focus"></i><span id="liveStatus">Camera starting…</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2" style="margin-top:10px">
+              <button class="btn btn-cyan btn-sm" type="button" id="captureBtn" disabled><i data-lucide="camera"></i> Capture &amp; analyze</button>
+              <button class="btn btn-outline btn-sm" type="button" id="stopCamBtn"><i data-lucide="camera-off"></i> Stop camera</button>
+              <span class="tiny" style="align-self:center" id="cameraHint">Align your face inside the oval.</span>
+            </div>
+          </div>
+
+          <div class="engine-bar" id="engineBar" role="status" aria-live="polite">
+            <span class="engine-dot loading" id="engineDot"></span>
+            <span id="engineText">Starting the vision engine…</span>
+            <button class="btn btn-sm btn-outline" type="button" id="retryEngine" hidden>Retry</button>
+          </div>
+
+          <div class="scan-prep">
+            <div class="panel-title" style="font-size:11px"><i data-lucide="list-checks"></i> Before you scan</div>
+            <ul class="scan-checklist">
+              <li><i data-lucide="move-vertical"></i><span><strong>Eyes level with the lens.</strong> Hold the phone at eye height, not below the chin.</span></li>
+              <li><i data-lucide="scan-face"></i><span><strong>Hair off the forehead.</strong> The model estimates your hairline; exposing it sharpens the thirds read.</span></li>
+              <li><i data-lucide="sun"></i><span><strong>Soft, even light.</strong> Face a window and avoid overhead glare or hard side shadows.</span></li>
+              <li><i data-lucide="lock"></i><span><strong>Stay local.</strong> Photos never leave this tab; saved scans keep a 320px thumbnail only.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Stage -->
+        <div class="panel panel-pad">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title"><i data-lucide="scan"></i> Measurement stage</div>
+              <div class="panel-desc">Switch layers between clean photo, landmark mesh and proportion guides.</div>
+            </div>
+            <span class="badge badge-slate" id="photoMeta">No image</span>
+          </div>
+
+          <div class="scan-stage" id="scanStage">
+            <canvas class="scan-canvas" id="scanCanvas" aria-label="Face photo with optional analysis overlay"></canvas>
+            <div class="scan-stage-empty" id="stageEmpty">
+              <i data-lucide="frame"></i>
+              <p>Your photo appears here. After analysis you can toggle the 478-point mesh and the measurement lines.</p>
+            </div>
+            <div class="overlay-toolbar" id="overlayToolbar" hidden>
+              <div class="segmented" role="group" aria-label="Canvas layers">
+                <button type="button" class="active" data-layer="photo" aria-pressed="true">Photo</button>
+                <button type="button" class="active" data-layer="mesh" aria-pressed="true">Mesh</button>
+                <button type="button" data-layer="proportions" aria-pressed="false">Lines</button>
+              </div>
+              <span class="canvas-badge" id="canvasBadge">Live preview</span>
+            </div>
+            <div class="analyzing-overlay" id="analyzing" hidden>
+              <div class="scan-spinner"></div>
+              <p id="analyzeStageText">Mapping 478 landmarks…</p>
+              <span class="tiny">Running fully in your browser</span>
+            </div>
+          </div>
+
+          <div class="disclaimer" id="analyzeError" hidden style="margin-top:12px" role="alert">
+            <i data-lucide="alert-circle"></i>
+            <span id="analyzeErrorText"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" style="margin-top:14px">
+            <button class="btn btn-cyan" type="button" id="analyzeBtn" disabled><i data-lucide="scan-line"></i> Analyze geometry</button>
+            <button class="btn btn-outline" type="button" id="resetBtn" disabled><i data-lucide="rotate-ccw"></i> Reset</button>
+            <span class="tiny" id="stageHint">Upload or capture a photo to begin.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section id="resultsSection" hidden class="space-y-4" aria-live="polite">
+        <div class="results-grid">
+          <div class="panel panel-pad">
+            <div class="eyebrow cyan">Composite result</div>
+            <div class="score-hero" style="margin-top:14px">
+              <div class="progress-ring cyan" id="overallRing" style="--size:126px;--thickness:10px;--pct:0">
+                <div class="ring-center">
+                  <div class="ring-value" id="overallValue" style="font-size:32px">—</div>
+                  <div class="ring-label">OF 10</div>
+                </div>
+              </div>
+              <div style="min-width:0">
+                <div class="tier-badge" id="tierBadge"><i data-lucide="sparkles"></i> —</div>
+                <div class="badge badge-cyan" id="resultShape" style="margin-top:8px">— face</div>
+                <p class="tiny" id="shapeConfidence" style="margin-top:8px"></p>
+              </div>
+            </div>
+            <hr class="hairline" style="margin:16px 0" />
+            <div class="panel-title" style="font-size:12px"><i data-lucide="scissors"></i> Shape-matched direction</div>
+            <div class="tip-list" id="shapeAdvice" style="margin-top:10px"></div>
+            <button class="btn btn-cyan btn-block" type="button" id="saveScanBtn" style="margin-top:16px" disabled><i data-lucide="save"></i> Save scan to profile</button>
+            <p class="tiny" style="margin-top:8px;text-align:center">Stores scores, shape and a compressed thumbnail in this browser only.</p>
+          </div>
+
+          <div class="space-y-4" style="min-width:0">
+            <div class="panel panel-pad">
+              <div class="panel-head" style="margin-bottom:12px">
+                <div>
+                  <div class="panel-title"><i data-lucide="gauge"></i> Metric breakdown</div>
+                  <div class="panel-desc">Weighted composite: symmetry 30%, thirds 20%, eye area 25%, jaw 25%.</div>
+                </div>
+                <span class="badge badge-emerald" id="qualityBadge">—</span>
+              </div>
+              <div class="metric-grid" id="metricGrid"></div>
+              <details class="accordion" style="margin-top:12px">
+                <summary><i data-lucide="ruler"></i> Raw ratios &amp; pixel measurements <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+                <div class="accordion-body">
+                  <div class="raw-metrics" id="rawMetrics"></div>
+                  <p class="tiny" style="margin-top:10px">Distances are measured in the uploaded image's pixels; ratios are scale-invariant. Head roll is corrected before symmetry and tilt calculations. The model estimates the hairline from the visible forehead, so a fringe, cap or receding hairline can shift the upper-third reading.</p>
+                </div>
+              </details>
+            </div>
+
+            <div class="panel panel-pad">
+              <div class="panel-title"><i data-lucide="wand-sparkles"></i> Personalized next moves</div>
+              <div class="tip-list" id="feedbackList" style="margin-top:12px"></div>
+            </div>
+
+            <div class="panel panel-pad">
+              <div class="panel-head" style="margin-bottom:12px">
+                <div>
+                  <div class="panel-title"><i data-lucide="camera"></i> Capture quality</div>
+                  <div class="panel-desc">Geometry is sensitive to lens, light and head pose.</div>
+                </div>
+                <span class="badge" id="qualityScore">—</span>
+              </div>
+              <div id="qualityWarnings"></div>
+              <div class="raw-metrics" style="margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))" id="qualityMetrics"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="disclaimer">
+          <i data-lucide="info"></i>
+          <span><strong style="color:#735925;font-weight:600">Read this before optimizing.</strong> Camera focal length, head tilt, lens distortion and lighting all shift geometric measurements. A single selfie is not an objective judgment of attractiveness, and none of these scores diagnose health. Use the trend across consistent, front-facing photos — not the absolute number.</span>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="panel panel-pad" id="history">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="history"></i> Scan history</div>
+            <div class="panel-desc">Select any two scans to compare ratios and track changes over time.</div>
+          </div>
+          <span class="badge badge-slate" id="historyCount">0 saves</span>
+        </div>
+        <div class="empty-state" id="historyEmpty">
+          <span class="empty-icon"><i data-lucide="images"></i></span>
+          <h4>No saved scans yet</h4>
+          <p>Analyze a photo, then choose “Save scan to profile” to start a visual history. Thumbnails stay in localStorage.</p>
+        </div>
+        <div class="scan-history" id="scanHistory" hidden></div>
+        <div id="compareWrap" hidden style="margin-top:18px">
+          <div class="flex items-center justify-between gap-3" style="margin-bottom:10px">
+            <div class="panel-title" style="font-size:12px"><i data-lucide="git-compare"></i> Side-by-side comparison</div>
+            <button class="chip" type="button" id="clearCompare"><i data-lucide="x"></i> Clear selection</button>
+          </div>
+          <div style="overflow-x:auto"><table class="compare-table" id="compareTable"></table></div>
+        </div>
+        <p class="tiny" style="margin-top:12px">Up to 24 scans are stored. Newer scans replace the oldest when the limit is reached; older thumbnails may be trimmed automatically if browser storage is full.</p>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p class="tiny">MediaPipe FaceLandmarker. 478 landmarks. Processed in this tab.</p>
+        <p class="tiny">No image uploads. No server.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script src="./js/face-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.AppStore || !window.FaceEngine) {
+          if (window.UI) UI.toast('The app modules did not load. Check your connection and refresh.', 'error');
+          return;
+        }
+        var $ = function (id) { return document.getElementById(id); };
+        var esc = UI.escapeHtml;
+        var state = {
+          image: null,
+          analysis: null,
+          scanning: false,
+          scanToken: 0,
+          saved: false,
+          mode: 'upload',
+          cameraOn: false,
+          stream: null,
+          liveTimer: null,
+          liveBusy: false,
+          faceVisible: false,
+          layers: { photo: true, mesh: true, proportions: false },
+          selected: [],
+          selectionTouched: false
+        };
+        var engineReady = false;
+
+        function showError(message) {
+          $('analyzeErrorText').textContent = message || 'Something went wrong.';
+          $('analyzeError').hidden = false;
+        }
+        function clearError() { $('analyzeError').hidden = true; }
+
+        function setEngine(kind, message) {
+          var dot = $('engineDot');
+          dot.className = 'engine-dot ' + kind;
+          $('engineText').textContent = message;
+          $('retryEngine').hidden = kind !== 'error';
+        }
+
+        function initEngine() {
+          engineReady = false;
+          setEngine('loading', 'Starting the vision engine…');
+          FaceEngine.init(function (status) { setEngine('loading', status.message); })
+            .then(function () {
+              engineReady = true;
+              setEngine('ready', 'Vision engine ready. 478 landmarks, on-device.');
+              updateButtons();
+            })
+            .catch(function (error) {
+              engineReady = false;
+              setEngine('error', error.message || 'The vision engine could not load.');
+              showError('The MediaPipe model could not be loaded. Check your connection and press Retry. Uploaded photos are still never sent anywhere.');
+            });
+        }
+
+        function updateButtons() {
+          $('analyzeBtn').disabled = !state.image || state.scanning;
+          $('resetBtn').disabled = !state.image;
+          $('saveScanBtn').disabled = !state.analysis || state.scanning || state.saved;
+          $('analyzeBtn').innerHTML = state.scanning
+            ? '<span class="spinner"></span> Analyzing…'
+            : '<i data-lucide="scan-line"></i> Analyze geometry';
+          UI.refreshIcons();
+        }
+
+        function setMode(mode) {
+          state.mode = mode;
+          Array.prototype.forEach.call(document.querySelectorAll('#inputMode [data-mode]'), function (btn) {
+            var active = btn.getAttribute('data-mode') === mode;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          $('uploadMode').hidden = mode !== 'upload';
+          $('cameraMode').hidden = mode !== 'camera';
+          if (mode === 'camera') {
+            if (!state.cameraOn) startCamera();
+          } else {
+            stopCamera();
+          }
+        }
+
+        /* ---------- upload ---------- */
+        function handleFile(file) {
+          clearError();
+          if (!file) return;
+          if (!/^image\//.test(file.type)) {
+            UI.toast('That file is not an image. Use a JPG, PNG, or WebP photo.', 'error', 'Unsupported file');
+            return;
+          }
+          // A newly selected photo invalidates any analysis already in flight.
+          state.scanToken += 1;
+          state.scanning = false;
+          $('analyzing').hidden = true;
+          FaceEngine.loadImageFile(file).then(function (img) {
+            state.image = img;
+            state.analysis = null;
+            state.saved = false;
+            state.sourceKind = 'upload';
+            $('stageEmpty').hidden = true;
+            $('overlayToolbar').hidden = false;
+            $('resultsSection').hidden = true;
+            $('photoMeta').textContent = img.naturalWidth + '×' + img.naturalHeight;
+            $('inputBadge').textContent = 'Photo loaded';
+            $('stageHint').textContent = 'Ready — run the geometry analysis.';
+            $('canvasBadge').textContent = 'Clean photo';
+            $('analyzeBtn').disabled = false;
+            FaceEngine.drawPreview($('scanCanvas'), img);
+            state.layers.photo = true;
+            syncLayers();
+            draw();
+            updateButtons();
+            UI.toast('Photo loaded locally. Nothing was uploaded.', 'info', 'Ready to analyze');
+          }).catch(function (error) {
+            UI.toast(error.message || 'That image could not be loaded.', 'error', 'Image error');
+            showError(error.message || 'That image could not be loaded. Try a different JPG or PNG.');
+          });
+        }
+
+        function syncLayers() {
+          Array.prototype.forEach.call(document.querySelectorAll('[data-layer]'), function (btn) {
+            var key = btn.getAttribute('data-layer');
+            var on = !!state.layers[key];
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        }
+        function draw() {
+          if (!state.image) return;
+          FaceEngine.drawOverlay($('scanCanvas'), state.image, state.analysis, state.layers);
+          var parts = [];
+          if (state.analysis) parts.push('478 landmarks');
+          if (state.layers.proportions) parts.push('ratio lines');
+          $('canvasBadge').textContent = parts.length ? parts.join(' / ') : 'Clean photo';
+        }
+
+        /* ---------- webcam ---------- */
+        async function startCamera() {
+          var video = $('webcam');
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            UI.toast('This browser does not expose a camera API. Use photo upload instead.', 'error', 'Camera unavailable');
+            $('liveStatus').textContent = 'Camera API unavailable — upload a photo instead.';
+            return;
+          }
+          $('liveStatus').textContent = 'Requesting camera permission…';
+          $('cameraHint').textContent = 'Allow camera access when prompted.';
+          try {
+            stopCamera();
+            var stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }
+            });
+            state.stream = stream;
+            video.srcObject = stream;
+            await video.play();
+            if (state.mode !== 'camera') {
+              stream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) {} });
+              state.stream = null;
+              video.srcObject = null;
+              return;
+            }
+            state.cameraOn = true;
+            state.faceVisible = false;
+            $('captureBtn').disabled = false;
+            $('liveStatus').textContent = 'Align your face inside the oval.';
+            $('cameraHint').textContent = 'Neutral expression, eyes level, soft front light.';
+            startLiveLoop();
+          } catch (error) {
+            stopCamera();
+            var name = error && error.name;
+            var message = name === 'NotAllowedError' || name === 'SecurityError'
+              ? 'Camera permission was denied. Allow camera access in your browser settings, then retry — or upload a photo instead.'
+              : name === 'NotFoundError'
+                ? 'No camera was found on this device. Upload a photo instead.'
+                : name === 'NotReadableError'
+                  ? 'The camera is busy in another app. Close it and retry, or upload a photo instead.'
+                  : 'The camera could not start. Upload a photo instead.';
+            $('liveStatus').textContent = message;
+            $('cameraHint').textContent = 'Camera unavailable.';
+            UI.toast(message, 'error', 'Camera unavailable');
+          }
+        }
+
+        function startLiveLoop() {
+          stopLiveLoop();
+          state.liveTimer = setInterval(async function () {
+            if (!state.cameraOn || state.scanning || document.hidden || state.liveBusy) return;
+            var video = $('webcam');
+            if (!video || video.readyState < 2 || !video.videoWidth) return;
+            state.liveBusy = true;
+            try {
+              var result = await FaceEngine.detectVideo(video);
+              if (!state.cameraOn) { state.liveBusy = false; return; }
+              state.faceVisible = !!(result && result.landmarks);
+              FaceEngine.drawVideoMesh($('liveMesh'), video, state.faceVisible ? result.landmarks : null);
+              $('liveStatus').textContent = state.faceVisible ? 'Face locked. Hold still.' : 'Align your face inside the oval';
+              $('cameraHint').textContent = state.faceVisible ? 'Good framing — capture when ready.' : 'Move closer; keep your eyes level.';
+            } catch (e) {
+              /* transient video-mode errors are retried on the next tick */
+            }
+            state.liveBusy = false;
+          }, 180);
+        }
+        function stopLiveLoop() {
+          if (state.liveTimer) clearInterval(state.liveTimer);
+          state.liveTimer = null;
+          state.liveBusy = false;
+        }
+        function stopCamera() {
+          stopLiveLoop();
+          state.cameraOn = false;
+          state.faceVisible = false;
+          if (state.stream) {
+            state.stream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) {} });
+            state.stream = null;
+          }
+          var video = $('webcam');
+          if (video) video.srcObject = null;
+          var mesh = $('liveMesh');
+          if (mesh) {
+            var ctx = mesh.getContext('2d');
+            ctx.clearRect(0, 0, mesh.width, mesh.height);
+          }
+          $('captureBtn').disabled = true;
+          $('liveStatus').textContent = 'Camera off';
+        }
+
+        async function captureAndAnalyze() {
+          var video = $('webcam');
+          if (!state.cameraOn || state.scanning) return;
+          if (!state.faceVisible) {
+            UI.toast('No face detected. Center your face in the oval with even lighting.', 'error', 'Nothing to capture');
+            return;
+          }
+          var shot = document.createElement('canvas');
+          shot.width = video.videoWidth;
+          shot.height = video.videoHeight;
+          var ctx = shot.getContext('2d');
+          ctx.drawImage(video, 0, 0, shot.width, shot.height);
+          state.image = shot;
+          state.analysis = null;
+          state.saved = false;
+          state.sourceKind = 'webcam';
+          stopCamera();
+          setMode('upload');
+          state.mode = 'upload';
+          $('uploadMode').hidden = false;
+          $('cameraMode').hidden = true;
+          $('stageEmpty').hidden = true;
+          $('overlayToolbar').hidden = false;
+          $('photoMeta').textContent = shot.width + '×' + shot.height;
+          $('inputBadge').textContent = 'Frame captured';
+          FaceEngine.drawPreview($('scanCanvas'), shot);
+          draw();
+          await runAnalysis('webcam');
+        }
+
+        /* ---------- analysis ---------- */
+        async function runAnalysis(sourceKind) {
+          if (!state.image || state.scanning) return;
+          var token = ++state.scanToken;
+          state.scanning = true;
+          state.analysis = null;
+          state.saved = false;
+          clearError();
+          $('resultsSection').hidden = true;
+          $('analyzing').hidden = false;
+          $('analyzeStageText').textContent = engineReady ? 'Mapping 478 landmarks…' : 'Loading the vision model…';
+          $('stageHint').textContent = 'Analyzing geometry…';
+          updateButtons();
+          var result;
+          try {
+            result = await FaceEngine.analyze(state.image, {
+              source: sourceKind || 'upload',
+              onStatus: function (status) { $('analyzeStageText').textContent = status.message; }
+            });
+          } catch (error) {
+            result = { ok: false, message: error.message || 'Face analysis failed unexpectedly.' };
+          }
+          // Reset / a different photo may have happened while MediaPipe was working.
+          // Never render or enable saving for a result that no longer belongs on screen.
+          if (token !== state.scanToken) return;
+          $('analyzing').hidden = true;
+          state.scanning = false;
+          if (!result || !result.ok) {
+            var message = (result && result.message) || 'No face detected. Please upload a clear, front-facing photo in good lighting.';
+            showError(message);
+            $('stageHint').textContent = 'Analysis failed — try a clearer photo.';
+            UI.toast(message, 'error', 'Analysis failed');
+            updateButtons();
+            return;
+          }
+          state.analysis = result;
+          state.layers.photo = true;
+          syncLayers();
+          draw();
+          renderResults(result);
+          $('resultsSection').hidden = false;
+          $('photoMeta').textContent = result.metrics.faceShape + ', ' + result.quality.score + '% quality';
+          $('inputBadge').textContent = 'Analyzed';
+          $('stageHint').textContent = 'Toggle Mesh and Lines above the canvas.';
+          $('saveScanBtn').disabled = false;
+          UI.toast('Composite ' + result.metrics.overall + '/10. ' + result.metrics.tier + ', ' + result.metrics.faceShape + ' shape.', 'success', 'Scan complete');
+          updateButtons();
+          $('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function renderResults(result) {
+          var m = result.metrics;
+          $('overallValue').textContent = m.overall.toFixed(1);
+          $('overallRing').style.setProperty('--pct', Math.max(0, Math.min(100, m.overall * 10)));
+          $('tierBadge').innerHTML = '<i data-lucide="sparkles"></i> ' + esc(m.tier);
+          $('resultShape').textContent = m.faceShape + ' face';
+          $('shapeConfidence').textContent = m.shapeConfidence + '% shape confidence. ' + m.tierBlurb;
+
+          var copy = result.shapeCopy || {};
+          $('shapeAdvice').innerHTML =
+            adviceRow('scissors', 'Hair', copy.hair) +
+            adviceRow('user', 'Facial hair', copy.beard) +
+            adviceRow('glasses', 'Eyewear', copy.glasses);
+
+          var metrics = [
+            { name: 'Facial symmetry', score: m.symmetry, cls: 'cyan', note: 'Midline deviation ' + m.symmetryDeviationPct.toFixed(2) + '%. Smaller is better.' },
+            { name: 'Thirds harmony', score: m.thirds, cls: 'violet', note: 'Upper ' + m.upperPct.toFixed(1) + '%, mid ' + m.middlePct.toFixed(1) + '%, lower ' + m.lowerPct.toFixed(1) + '%.' },
+            { name: 'Eye area', score: m.eyes, cls: 'emerald', note: m.canthalLabel + ' tilt ' + fmtSigned(m.canthalTilt) + '°. IPD ratio ' + m.ipdRatio.toFixed(3) + '.' },
+            { name: 'Jaw and fWHR', score: m.jaw, cls: 'amber', note: 'Jaw/cheek ' + m.jawRatio.toFixed(2) + ', fWHR ' + m.fwhr.toFixed(2) + '.' }
+          ];
+          $('metricGrid').innerHTML = metrics.map(function (metric) {
+            return '<article class="metric-card">' +
+              '<div class="metric-top"><span class="metric-name">' + esc(metric.name) + '</span>' +
+              '<span class="metric-score">' + metric.score.toFixed(1) + '<small>/10</small></span></div>' +
+              '<div class="progress-track"><div class="progress-fill ' + metric.cls + '" style="width:' + (metric.score * 10) + '%"></div></div>' +
+              '<div class="metric-note">' + esc(metric.note) + '</div></article>';
+          }).join('');
+
+          var raw = [
+            ['Face width', m.raw.faceWidthPx + ' px'],
+            ['Visible face length', m.raw.faceLengthPx + ' px'],
+            ['Bizygomatic / jaw', m.raw.cheekToJaw.toFixed(3)],
+            ['Jaw width', m.raw.jawWidthPx + ' px'],
+            ['Forehead width', m.raw.foreheadWidthPx + ' px'],
+            ['Length : width', m.raw.lengthToWidth.toFixed(3)],
+            ['IPD ratio', m.ipdRatio.toFixed(3)],
+            ['fWHR', m.fwhr.toFixed(2)],
+            ['Canthal tilt', fmtSigned(m.canthalTilt) + '°'],
+            ['Gonial proxy', m.gonialAngle.toFixed(1) + '°'],
+            ['Upper third', m.raw.upperThirdPx + ' px'],
+            ['Lower third', m.raw.lowerThirdPx + ' px']
+          ];
+          $('rawMetrics').innerHTML = raw.map(function (row) {
+            return '<div class="raw-metric"><div class="k">' + esc(row[0]) + '</div><div class="v">' + esc(row[1]) + '</div></div>';
+          }).join('');
+
+          $('feedbackList').innerHTML = (result.feedback || []).map(function (tip) {
+            return '<div class="tip-item"><i data-lucide="check-circle-2"></i><div><b>' + esc(tip.title) + '</b><div style="margin-top:2px">' + esc(tip.body) + '</div><div class="tiny mono" style="margin-top:5px;color:var(--text-faint);font-size:9px">' + esc(tip.tag) + '</div></div></div>';
+          }).join('');
+
+          var q = result.quality;
+          $('qualityBadge').textContent = q.score + '% quality';
+          $('qualityBadge').className = 'badge ' + (q.score >= 85 ? 'badge-emerald' : q.score >= 65 ? 'badge-amber' : 'badge-rose');
+          $('qualityScore').textContent = q.score + '%';
+          $('qualityScore').className = 'badge ' + (q.score >= 85 ? 'badge-emerald' : q.score >= 65 ? 'badge-amber' : 'badge-rose');
+          if (q.warnings && q.warnings.length) {
+            $('qualityWarnings').innerHTML = q.warnings.map(function (w) {
+              return '<div class="tip-item" style="border-color:rgba(169,119,35,.3);background:var(--ochre-soft)"><i data-lucide="alert-triangle" style="color:var(--ochre)"></i><div>' + esc(w) + '</div></div>';
+            }).join('');
+          } else {
+            $('qualityWarnings').innerHTML = '<div class="tip-item" style="border-color:rgba(112,133,111,.3);background:var(--sage-soft)"><i data-lucide="check-circle-2"></i><div>Good capture conditions. Keep photos consistent for a meaningful trend.</div></div>';
+          }
+          $('qualityMetrics').innerHTML = [
+            ['Lighting', q.brightness == null ? '—' : q.brightness + ' / 255'],
+            ['Head yaw', q.yawPct == null ? '—' : q.yawPct + '%'],
+            ['Head roll', q.rollDeg == null ? '—' : q.rollDeg + '°']
+          ].map(function (row) {
+            return '<div class="raw-metric"><div class="k">' + row[0] + '</div><div class="v">' + row[1] + '</div></div>';
+          }).join('');
+          $('saveScanBtn').innerHTML = '<i data-lucide="save"></i> Save scan to profile';
+          $('saveScanBtn').disabled = false;
+          UI.refreshIcons();
+        }
+
+        function adviceRow(iconName, label, body) {
+          return '<div class="tip-item"><i data-lucide="' + iconName + '"></i><div><b>' + esc(label) + '</b> — ' + esc(body || '') + '</div></div>';
+        }
+        function fmtSigned(value) {
+          var n = Number(value);
+          return (n > 0 ? '+' : '') + n.toFixed(1);
+        }
+
+        /* ---------- save + history ---------- */
+        function saveCurrentScan() {
+          if (!state.analysis || state.saved) return;
+          var m = state.analysis.metrics;
+          var thumb = FaceEngine.createThumbnail(state.image, state.analysis, 320);
+          var result = AppStore.saveScan({
+            overall: m.overall,
+            symmetry: m.symmetry,
+            thirds: m.thirds,
+            eyes: m.eyes,
+            jaw: m.jaw,
+            faceShape: m.faceShape,
+            thumb: thumb,
+            metrics: m,
+            source: state.sourceKind || 'upload'
+          });
+          if (!result.ok) {
+            UI.toast(result.error || 'The scan could not be saved. Browser storage may be full.', 'error', 'Save failed');
+            return;
+          }
+          state.saved = true;
+          state.selectionTouched = false;
+          $('saveScanBtn').disabled = true;
+          $('saveScanBtn').innerHTML = '<i data-lucide="check"></i> Saved to profile';
+          UI.refreshIcons();
+          var syncedShape = AppStore.get().profile.faceShapeMode !== 'manual' && AppStore.get().profile.faceShape === m.faceShape;
+          UI.toast(syncedShape
+            ? 'Scan saved and ' + m.faceShape + ' shape synced to your Softmaxxing recommendations.'
+            : 'Scan saved. Your manual shape choice is unchanged; set Auto on Softmaxxing to use this scan.', 'success', 'Saved locally');
+          renderHistory();
+        }
+
+        function scanDate(ts) {
+          var d = new Date(ts);
+          if (isNaN(d.getTime())) return '—';
+          return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+
+        function renderHistory() {
+          var scans = AppStore.getScans().slice().sort(function (a, b) {
+            return new Date(b.ts || 0) - new Date(a.ts || 0);
+          });
+          $('historyCount').textContent = scans.length + (scans.length === 1 ? ' save' : ' saves');
+          $('historyEmpty').hidden = scans.length > 0;
+          $('scanHistory').hidden = scans.length === 0;
+
+          var ids = scans.map(function (s) { return s.id; });
+          state.selected = state.selected.filter(function (id) { return ids.indexOf(id) >= 0; });
+          if (!state.selectionTouched && scans.length >= 2) {
+            state.selected = [scans[0].id, scans[1].id];
+          }
+
+          $('scanHistory').innerHTML = scans.map(function (scan) {
+            var selected = state.selected.indexOf(scan.id) >= 0;
+            var thumb = scan.thumb
+              ? '<img src="' + esc(scan.thumb) + '" alt="Face scan from ' + esc(scanDate(scan.ts)) + '" loading="lazy" />'
+              : '<div class="scan-thumb-noimg"><i data-lucide="user-round"></i></div>';
+            return '<button type="button" class="scan-thumb' + (selected ? ' is-selected' : '') + '" data-scan-id="' + esc(scan.id) + '" aria-pressed="' + selected + '" title="Select to compare">' +
+              thumb +
+              '<span class="scan-thumb-date">' + esc(scanDate(scan.ts)) + '</span>' +
+              '<div class="scan-thumb-meta"><span class="scan-thumb-score">' + Number(scan.overall || 0).toFixed(1) + '</span>' +
+              '<span class="scan-thumb-shape">' + esc(scan.faceShape || '—') + '</span></div></button>';
+          }).join('');
+          renderCompare(scans);
+          UI.refreshIcons();
+        }
+
+        function toggleScanSelection(id) {
+          var index = state.selected.indexOf(id);
+          if (index >= 0) state.selected.splice(index, 1);
+          else {
+            state.selected.push(id);
+            if (state.selected.length > 2) state.selected.shift();
+          }
+          state.selectionTouched = true;
+          renderHistory();
+        }
+
+        function scanMetric(scan, key) {
+          if (!scan) return null;
+          if (typeof scan[key] === 'number') return scan[key];
+          if (scan.metrics && typeof scan.metrics[key] === 'number') return scan.metrics[key];
+          return null;
+        }
+
+        function renderCompare(scans) {
+          var wrap = $('compareWrap');
+          if (state.selected.length !== 2) { wrap.hidden = true; return; }
+          var a = scans.filter(function (s) { return s.id === state.selected[0]; })[0];
+          var b = scans.filter(function (s) { return s.id === state.selected[1]; })[0];
+          if (!a || !b) { wrap.hidden = true; return; }
+          if (new Date(a.ts) > new Date(b.ts)) { var tmp = a; a = b; b = tmp; }
+
+          var rows = [
+            { label: 'Overall', a: scanMetric(a, 'overall'), b: scanMetric(b, 'overall'), digits: 1 },
+            { label: 'Symmetry', a: scanMetric(a, 'symmetry'), b: scanMetric(b, 'symmetry'), digits: 1 },
+            { label: 'Thirds harmony', a: scanMetric(a, 'thirds'), b: scanMetric(b, 'thirds'), digits: 1 },
+            { label: 'Eye area', a: scanMetric(a, 'eyes'), b: scanMetric(b, 'eyes'), digits: 1 },
+            { label: 'Jaw & fWHR', a: scanMetric(a, 'jaw'), b: scanMetric(b, 'jaw'), digits: 1 },
+            { label: 'Canthal tilt', a: scanMetric(a, 'canthalTilt'), b: scanMetric(b, 'canthalTilt'), digits: 1, suffix: '°' },
+            { label: 'IPD ratio', a: scanMetric(a, 'ipdRatio'), b: scanMetric(b, 'ipdRatio'), digits: 3 },
+            { label: 'fWHR', a: scanMetric(a, 'fwhr'), b: scanMetric(b, 'fwhr'), digits: 2 }
+          ];
+
+          var html = '<thead><tr><th>Metric</th><th>A: ' + esc(scanDate(a.ts)) + '</th><th>B: ' + esc(scanDate(b.ts)) + '</th><th>Δ (B − A)</th></tr></thead><tbody>';
+          rows.forEach(function (row) {
+            var av = row.a == null ? '—' : row.a.toFixed(row.digits) + (row.suffix || '');
+            var bv = row.b == null ? '—' : row.b.toFixed(row.digits) + (row.suffix || '');
+            var deltaText = '—';
+            var deltaClass = 'delta-flat';
+            if (row.a != null && row.b != null) {
+              var d = row.b - row.a;
+              deltaText = (d > 0 ? '+' : '') + d.toFixed(row.digits) + (row.suffix || '');
+              if (d > 0.049) deltaClass = 'delta-up';
+              else if (d < -0.049) deltaClass = 'delta-down';
+            }
+            html += '<tr><td>' + esc(row.label) + '</td><td>' + av + '</td><td>' + bv + '</td><td class="' + deltaClass + '">' + deltaText + '</td></tr>';
+          });
+          html += '<tr><td>Face shape</td><td>' + esc(a.faceShape || '—') + '</td><td>' + esc(b.faceShape || '—') + '</td><td class="delta-flat">—</td></tr>';
+          html += '</tbody>';
+          $('compareTable').innerHTML = html;
+          wrap.hidden = false;
+        }
+
+        /* ---------- reset + bindings ---------- */
+        function resetStage() {
+          state.scanToken += 1;
+          stopCamera();
+          state.image = null;
+          state.analysis = null;
+          state.saved = false;
+          state.scanning = false;
+          state.sourceKind = 'upload';
+          $('resultsSection').hidden = true;
+          $('analyzing').hidden = true;
+          $('stageEmpty').hidden = false;
+          $('overlayToolbar').hidden = true;
+          var canvas = $('scanCanvas');
+          var ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.width = 2;
+          canvas.height = 2;
+          $('photoMeta').textContent = 'No image';
+          $('inputBadge').textContent = 'Standby';
+          $('stageHint').textContent = 'Upload or capture a photo to begin.';
+          $('faceFile').value = '';
+          state.layers = { photo: true, mesh: true, proportions: false };
+          syncLayers();
+          clearError();
+          $('saveScanBtn').innerHTML = '<i data-lucide="save"></i> Save scan to profile';
+          $('saveScanBtn').disabled = true;
+          $('analyzeBtn').disabled = true;
+          $('resetBtn').disabled = true;
+          $('uploadMode').hidden = false;
+          $('cameraMode').hidden = true;
+          Array.prototype.forEach.call(document.querySelectorAll('#inputMode [data-mode]'), function (btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-mode') === 'upload');
+            btn.setAttribute('aria-selected', btn.getAttribute('data-mode') === 'upload' ? 'true' : 'false');
+          });
+          updateButtons();
+          UI.refreshIcons();
+          UI.toast('Workspace cleared. Saved scans are untouched.', 'info', 'Reset');
+        }
+
+        document.querySelectorAll('#inputMode [data-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-mode');
+            if (mode === state.mode) return;
+            setMode(mode);
+          });
+        });
+        $('startCamBtn').addEventListener('click', function (event) {
+          event.stopPropagation();
+          setMode('camera');
+        });
+        $('stopCamBtn').addEventListener('click', function () { setMode('upload'); });
+        $('captureBtn').addEventListener('click', captureAndAnalyze);
+        $('analyzeBtn').addEventListener('click', function () { runAnalysis(state.sourceKind || 'upload'); });
+        $('resetBtn').addEventListener('click', resetStage);
+        $('saveScanBtn').addEventListener('click', saveCurrentScan);
+        $('retryEngine').addEventListener('click', initEngine);
+        $('clearCompare').addEventListener('click', function () {
+          state.selected = [];
+          state.selectionTouched = true;
+          renderHistory();
+        });
+        $('scanHistory').addEventListener('click', function (event) {
+          var card = event.target.closest('[data-scan-id]');
+          if (card) toggleScanSelection(card.getAttribute('data-scan-id'));
+        });
+
+        var dropzone = $('dropzone');
+        var fileInput = $('faceFile');
+        $('browseBtn').addEventListener('click', function (event) {
+          event.stopPropagation();
+          fileInput.click();
+        });
+        dropzone.addEventListener('click', function (event) {
+          if (event.target === fileInput || event.target.closest('input') || event.target.closest('button')) return;
+          fileInput.click();
+        });
+        dropzone.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            fileInput.click();
+          }
+        });
+        fileInput.addEventListener('change', function () {
+          if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+          fileInput.value = '';
+        });
+        ['dragenter', 'dragover'].forEach(function (name) {
+          dropzone.addEventListener(name, function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.add('dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach(function (name) {
+          dropzone.addEventListener(name, function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('dragover');
+          });
+        });
+        dropzone.addEventListener('drop', function (event) {
+          var file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+          if (file) handleFile(file);
+        });
+        document.querySelectorAll('[data-layer]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var key = btn.getAttribute('data-layer');
+            state.layers[key] = !state.layers[key];
+            syncLayers();
+            draw();
+          });
+        });
+
+        AppStore.subscribe(function (detail) {
+          if (detail && ['scan', 'import', 'reset', 'external'].indexOf(detail.type) >= 0) renderHistory();
+        });
+        window.addEventListener('pagehide', stopCamera);
+
+        state.sourceKind = 'upload';
+        updateButtons();
+        renderHistory();
+        initEngine();
+        if (FaceEngine.isReady()) {
+          engineReady = true;
+          setEngine('ready', 'Vision engine ready · 478 landmarks · on-device');
+        }
+        UI.refreshIcons();
+      });
+    })();
+  </script>
+</body>
+</html>
