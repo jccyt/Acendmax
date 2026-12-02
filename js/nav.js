@@ -291,7 +291,6 @@
         }
       });
     }
-    document.addEventListener('auramax:nav-refresh', refreshNav);
   }
 
   global.UI = {

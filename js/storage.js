@@ -387,38 +387,64 @@
   var state;
   var lastError = null;
 
-  // Read the current namespace first, then migrate an older AuraMax save in place.
-  // The move is best-effort: a blocked write still lets this session read the old data.
-  function readStoredText() {
+  function parseStateText(text) {
+    var parsed = JSON.parse(text);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  }
+
+  function dropLegacyKeys() {
+    for (var i = 0; i < LEGACY_KEYS.length; i++) {
+      try { global.localStorage.removeItem(LEGACY_KEYS[i]); } catch (e) { /* unavailable */ }
+    }
+  }
+
+  // Move a legacy save into the new namespace. Prefer a copy so the source stays
+  // intact until the destination is verified; if quota blocks the duplicate,
+  // remove the source first and put it back if the new write fails.
+  function migrateLegacy(legacyKey, text) {
+    var copied = false;
     try {
-      var text = global.localStorage.getItem(KEY);
-      if (text) return text;
-      for (var i = 0; i < LEGACY_KEYS.length; i++) {
-        var legacy = global.localStorage.getItem(LEGACY_KEYS[i]);
-        if (legacy) {
-          try { global.localStorage.setItem(KEY, legacy); } catch (e) { /* read-only fallback */ }
-          return legacy;
-        }
+      global.localStorage.setItem(KEY, text);
+      copied = true;
+    } catch (e) {
+      try {
+        global.localStorage.removeItem(legacyKey);
+        global.localStorage.setItem(KEY, text);
+      } catch (e2) {
+        try { global.localStorage.setItem(legacyKey, text); } catch (e3) { /* last resort */ }
+        return false;
       }
-    } catch (e) { /* storage unavailable */ }
-    return null;
+    }
+    if (copied) {
+      try { global.localStorage.removeItem(legacyKey); } catch (e4) { /* retry next boot */ }
+    }
+    return true;
   }
 
   function readRaw() {
     try {
-      var text = readStoredText();
-      if (!text) return null;
-      var parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== 'object') return null;
-      return parsed;
-    } catch (e) {
-      try {
-        var bad = global.localStorage.getItem(KEY);
-        if (bad) global.localStorage.setItem(KEY + '_corrupt_' + Date.now(), bad);
-        global.localStorage.removeItem(KEY);
-      } catch (e2) { /* storage unavailable */ }
-      return null;
-    }
+      var currentText = global.localStorage.getItem(KEY);
+      if (currentText) {
+        var current = parseStateText(currentText);
+        if (current) {
+          // A valid new namespace wins; clean up any duplicate left by older builds.
+          dropLegacyKeys();
+          return current;
+        }
+        try { global.localStorage.setItem(KEY + '_corrupt_' + Date.now(), currentText); } catch (e) { /* no backup space */ }
+        try { global.localStorage.removeItem(KEY); } catch (e2) { /* unavailable */ }
+      }
+      for (var i = 0; i < LEGACY_KEYS.length; i++) {
+        var legacyKey = LEGACY_KEYS[i];
+        var legacyText = global.localStorage.getItem(legacyKey);
+        if (!legacyText) continue;
+        var legacy = parseStateText(legacyText);
+        if (!legacy) continue;
+        migrateLegacy(legacyKey, legacyText);
+        return legacy;
+      }
+    } catch (e) { /* storage unavailable */ }
+    return null;
   }
 
   function persistFailed() {
@@ -464,7 +490,7 @@
 
   function emit(type, extra) {
     try {
-      global.dispatchEvent(new CustomEvent('auramax:change', { detail: Object.assign({ type: type }, extra || {}) }));
+      global.dispatchEvent(new CustomEvent('acendmax:change', { detail: Object.assign({ type: type }, extra || {}) }));
     } catch (e) { /* very old browser */ }
   }
 
@@ -996,8 +1022,8 @@
   function subscribe(callback) {
     if (typeof callback !== 'function') return function () {};
     var handler = function (e) { callback(e.detail || {}); };
-    global.addEventListener('auramax:change', handler);
-    return function () { global.removeEventListener('auramax:change', handler); };
+    global.addEventListener('acendmax:change', handler);
+    return function () { global.removeEventListener('acendmax:change', handler); };
   }
 
   /* ---------- boot ---------- */
