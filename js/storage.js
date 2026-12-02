@@ -388,8 +388,17 @@
   var lastError = null;
 
   function parseStateText(text) {
-    var parsed = JSON.parse(text);
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    try {
+      var parsed = JSON.parse(text);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isUsableState(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    return !!(parsed.profile || parsed.today || parsed.history);
   }
 
   function dropLegacyKeys() {
@@ -426,11 +435,12 @@
       var currentText = global.localStorage.getItem(KEY);
       if (currentText) {
         var current = parseStateText(currentText);
-        if (current) {
-          // A valid new namespace wins; clean up any duplicate left by older builds.
+        if (isUsableState(current)) {
+          // A usable new namespace wins; clean up any duplicate left by older builds.
           dropLegacyKeys();
           return current;
         }
+        // Invalid JSON or unrelated JSON must not shadow a valid legacy save.
         try { global.localStorage.setItem(KEY + '_corrupt_' + Date.now(), currentText); } catch (e) { /* no backup space */ }
         try { global.localStorage.removeItem(KEY); } catch (e2) { /* unavailable */ }
       }
@@ -439,7 +449,7 @@
         var legacyText = global.localStorage.getItem(legacyKey);
         if (!legacyText) continue;
         var legacy = parseStateText(legacyText);
-        if (!legacy) continue;
+        if (!isUsableState(legacy)) continue;
         migrateLegacy(legacyKey, legacyText);
         return legacy;
       }
