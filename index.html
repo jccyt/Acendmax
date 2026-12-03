@@ -48,6 +48,7 @@
             <a class="btn btn-primary btn-sm" href="./face-analyzer.html"><i data-lucide="scan-face"></i> Run face scan</a>
             <a class="btn btn-outline btn-sm" href="./nutrition.html"><i data-lucide="apple"></i> Log nutrition</a>
             <a class="btn btn-outline btn-sm" href="./health.html"><i data-lucide="activity"></i> Check in</a>
+            <button class="btn btn-ghost btn-sm" type="button" data-wrapped-open><i data-lucide="gift"></i> View Yesterday's Wrapped</button>
           </div>
         </div>
         <figure class="hero-figure" aria-hidden="true">
@@ -224,12 +225,40 @@
     </div>
   </main>
 
+  <!-- Daily Wrapped -->
+  <div class="wrapped-modal" id="wrappedModal" hidden role="presentation">
+    <div class="wrapped-backdrop" data-wrapped-close></div>
+    <div class="wrapped-shell" role="dialog" aria-modal="true" aria-labelledby="wrappedTitle">
+      <button class="wrapped-close" type="button" data-wrapped-close aria-label="Close yesterday's wrapped"><i data-lucide="x"></i></button>
+      <div class="wrapped-scroll">
+        <header class="wrapped-head">
+          <div class="eyebrow"><span class="dot"></span> Yesterday's wrapped</div>
+          <h2 class="wrapped-title" id="wrappedTitle">A day in the books.</h2>
+          <div class="wrapped-meta">
+            <span id="wrappedDate">—</span>
+            <span class="streak-pill" title="Current streak"><span class="flame"><i data-lucide="flame"></i></span><b id="wrappedStreak">0</b> day streak</span>
+          </div>
+        </header>
+        <div id="wrappedBody"></div>
+        <div class="wrapped-actions">
+          <button class="btn btn-primary" id="wrappedGo" type="button">Let's Go <i data-lucide="arrow-right"></i></button>
+          <a class="btn btn-outline" id="wrappedDetails" href="./health.html">See Details <i data-lucide="arrow-up-right"></i></a>
+        </div>
+        <p class="tiny wrapped-foot">One recap per day. Reopen it any time from Today.</p>
+      </div>
+    </div>
+  </div>
+
   <script src="./js/storage.js"></script>
+  <script src="./js/personalize.js"></script>
   <script src="./js/nav.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function () {
       if (!window.AppStore) return;
       var $ = function (id) { return document.getElementById(id); };
+      var esc = UI.escapeHtml;
+      var wrappedClosing = false;
+      var wrappedReturnFocus = null;
       function clamp(n) { return Math.max(0, Math.min(100, Number(n) || 0)); }
       function setRing(el, pct) { if (el) el.style.setProperty('--pct', clamp(pct)); }
       function text(id, value) { var el = $(id); if (el) el.textContent = value; }
@@ -243,23 +272,31 @@
         return 'Developing';
       }
 
-      function renderHabitList(summary) {
+      function renderHabitList() {
         var wrap = $('quickHabits');
         if (!wrap) return;
-        var all = AppStore.habits();
-        var day = AppStore.get().today;
-        var pending = all.filter(function (h) { return !day.habits[h.id]; });
+        var data = AppStore.get();
+        var plan = window.Personalize
+          ? Personalize.buildPlan(data.profile, data.goals, AppStore.latestScan())
+          : { today: [] };
+        var pendingProtocol = (plan.today || []).filter(function (item) { return !data.today.protocol[item.id]; });
+        var pendingCustom = AppStore.habits().filter(function (h) { return !data.today.habits[h.id]; });
+        var pending = pendingProtocol.slice(0, 4).map(function (item) {
+          return { id: item.id, label: item.title, protocol: true };
+        }).concat(pendingCustom.slice(0, Math.max(0, 4 - pendingProtocol.length)).map(function (habit) {
+          return { id: habit.id, label: habit.label, protocol: false };
+        }));
         wrap.innerHTML = '';
         if (!pending.length) {
-          wrap.innerHTML = '<p class="tiny" style="color:var(--sage);padding:5px 0">Clean sweep. Every habit is checked.</p>';
+          wrap.innerHTML = '<p class="tiny" style="color:var(--sage);padding:5px 0">Clean sweep. Every protocol step is checked.</p>';
         } else {
-          pending.slice(0, 4).forEach(function (habit) {
+          pending.forEach(function (item) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'habit-mini';
-            btn.setAttribute('data-habit-id', habit.id);
+            btn.setAttribute(item.protocol ? 'data-protocol-id' : 'data-habit-id', item.id);
             btn.innerHTML = '<span class="tick"><i data-lucide="check"></i></span><span></span>';
-            btn.querySelector('span:last-child').textContent = habit.label;
+            btn.querySelector('span:last-child').textContent = item.label;
             wrap.appendChild(btn);
           });
         }
@@ -267,6 +304,7 @@
       }
 
       function render() {
+        if (AppStore.syncProtocolPlan) AppStore.syncProtocolPlan();
         var summary = AppStore.summary();
         var hour = new Date().getHours();
         text('greeting', hour < 5 ? 'Still up' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening');
@@ -287,7 +325,7 @@
         text('habitsTotal', summary.habitsTotal);
         text('habitPct', Math.round(summary.habitPct) + '%');
         $('habitBar').style.width = clamp(summary.habitPct) + '%';
-        renderHabitList(summary);
+        renderHabitList();
 
         var scan = summary.scan;
         var canonicalShape = summary.faceShape;
@@ -326,7 +364,210 @@
         UI.refreshIcons();
       }
 
+      /* ---------- daily wrapped ---------- */
+      function pctOf(value, target) { return target > 0 ? Math.round((Number(value) || 0) / target * 100) : 0; }
+      function wrappedStat(label, value, note, pct, tone) {
+        return '<div class="wrapped-stat"><div class="wrapped-stat-label">' + esc(label) + '</div>' +
+          '<div class="wrapped-stat-value">' + value + '</div>' +
+          (pct != null ? '<div class="progress-track"><div class="progress-fill ' + (tone || '') + '" style="width:' + clamp(pct) + '%"></div></div>' : '') +
+          '<div class="wrapped-stat-note">' + esc(note) + '</div></div>';
+      }
+      function wrappedSection(number, title) {
+        return '<div class="wrapped-section-head"><span>' + number + '</span><h3>' + esc(title) + '</h3></div>';
+      }
+      function wrappedWins(entry, goals) {
+        var wins = [];
+        if (entry.waterGoal > 0 && entry.waterMl >= entry.waterGoal) wins.push('Hydration goal hit: ' + UI.fmtInt(entry.waterMl) + ' ml against a ' + UI.fmtInt(entry.waterGoal) + ' ml target.');
+        else if (entry.waterPct >= 80) wins.push('You reached ' + Math.round(entry.waterPct) + '% of your water target — close enough to build on.');
+        if (entry.caloriesGoal > 0 && Math.abs(entry.calories - entry.caloriesGoal) / entry.caloriesGoal <= 0.1 && entry.calories > 0) {
+          wins.push('Calories landed within 10% of target (' + UI.fmtInt(entry.calories) + ' of ' + UI.fmtInt(entry.caloriesGoal) + ' kcal).');
+        }
+        if (goals.protein > 0 && entry.protein >= goals.protein * 0.9) wins.push('Protein target effectively hit: ' + Math.round(entry.protein) + ' of ' + goals.protein + ' g.');
+        if (entry.habitPct >= 80) wins.push('Habits: ' + entry.habitsCompleted + ' of ' + entry.habitsTotal + ' complete (' + Math.round(entry.habitPct) + '%).');
+        if (entry.sleepHours != null && entry.sleepHours >= 7) wins.push('Sleep: ' + entry.sleepHours.toFixed(1) + ' h with quality ' + (entry.sleepQuality || '—') + '/5.');
+        if (entry.workoutDone) wins.push('Workout logged' + (entry.workoutType ? ': ' + entry.workoutType : '') + '.');
+        if (entry.energy != null && entry.energy >= 7) wins.push('Energy was ' + entry.energy + '/10 — a good day to build on.');
+        if (entry.weightKg != null) wins.push('Weight logged at ' + entry.weightKg.toFixed(1) + ' kg, keeping the trend honest.');
+        if (wins.length < 2 && entry.calories > 0) wins.push(UI.fmtInt(entry.calories) + ' kcal and ' + UI.fmtInt(entry.waterMl) + ' ml logged — a real baseline.');
+        if (wins.length < 2 && entry.habitsCompleted > 0) wins.push(entry.habitsCompleted + ' protocol habit' + (entry.habitsCompleted === 1 ? '' : 's') + ' checked.');
+        if (wins.length < 2 && entry.weightKg != null) wins.push('A weight check-in gives the trend another point — keep the same morning routine so it stays usable.');
+        if (wins.length < 2 && entry.sleepHours != null) wins.push('Sleep logged at ' + entry.sleepHours.toFixed(1) + ' h; that baseline makes tonight’s target actionable.');
+        if (wins.length < 2 && entry.waterMl > 0) wins.push(UI.fmtInt(entry.waterMl) + ' ml logged — a hydration baseline you can build on tomorrow.');
+        if (wins.length < 2 && entry.energy != null) wins.push('Energy logged at ' + entry.energy + '/10 — a useful signal for tomorrow’s plan.');
+        if (wins.length < 2) {
+          var signals = [];
+          if (entry.calories > 0) signals.push('nutrition');
+          if (entry.waterMl > 0) signals.push('water');
+          if (entry.habitsCompleted > 0) signals.push('protocol');
+          if (entry.weightKg != null) signals.push('weight');
+          if (entry.sleepHours != null) signals.push('sleep');
+          if (entry.energy != null) signals.push('energy');
+          if (entry.workoutDone) signals.push('training');
+          if (signals.length) wins.push('You logged ' + signals.slice(0, 2).join(' + ') + ' — a real baseline for the next check-in.');
+        }
+        if (!wins.length) wins.push('You checked in. That is the baseline the next day needs.');
+        return wins.slice(0, 3);
+      }
+      function wrappedHasTargetGaps(entry, goals) {
+        if (entry.waterPct < 80) return true;
+        if (entry.caloriesGoal > 0 && (entry.calories > entry.caloriesGoal * 1.1 || entry.calories < entry.caloriesGoal * 0.75)) return true;
+        if (entry.habitsTotal > 0 && entry.habitsCompleted < entry.habitsTotal) return true;
+        if (goals.protein > 0 && entry.protein < goals.protein * 0.8) return true;
+        if (entry.sleepHours == null || entry.sleepHours < 7) return true;
+        if (!entry.workoutDone) return true;
+        if (entry.energy != null && entry.energy <= 4) return true;
+        return entry.weightKg == null;
+      }
+      function wrappedImprovements(entry, goals) {
+        var list = [];
+        var waterShort = Math.max(0, entry.waterGoal - entry.waterMl);
+        if (waterShort > 0) list.push('You were ' + UI.fmtInt(waterShort) + ' ml short on water — drink +250 ml on waking and another +250 ml before lunch.');
+        if (entry.caloriesGoal > 0 && entry.calories > entry.caloriesGoal * 1.1) {
+          list.push((entry.calories - entry.caloriesGoal) + ' kcal over target — move one snack to a protein-and-fruit option and log it.');
+        } else if (entry.calories > 0 && entry.calories < entry.caloriesGoal * 0.75) {
+          list.push('You were ' + (entry.caloriesGoal - entry.calories) + ' kcal under target — add a protein snack instead of skipping meals.');
+        }
+        if (entry.habitsTotal > 0 && entry.habitsCompleted < entry.habitsTotal) {
+          list.push((entry.habitsTotal - entry.habitsCompleted) + ' habits left unchecked — pick the two easiest and do them before noon.');
+        }
+        if (goals.protein > 0 && entry.protein < goals.protein * 0.8) {
+          list.push((goals.protein - Math.round(entry.protein)) + ' g protein short — add a palm-sized portion at breakfast and lunch.');
+        }
+        if (entry.sleepHours == null) list.push('No sleep logged — set a target bedtime and record it in Health tomorrow.');
+        else if (entry.sleepHours < 7) list.push('Only ' + entry.sleepHours.toFixed(1) + ' h of sleep — move lights-out 30 minutes earlier tonight.');
+        if (!entry.workoutDone) list.push('No workout logged — schedule a 20-minute walk after your next meal.');
+        if (entry.energy != null && entry.energy <= 4) list.push('Energy was ' + entry.energy + '/10 — protect a 10-minute walk and an earlier bedtime today.');
+        if (entry.weightKg == null) list.push('No weight logged — weigh in after waking, before food, for a cleaner trend.');
+        var maintain = [];
+        if (entry.calories > 0 && entry.caloriesGoal > 0 && Math.abs(entry.calories - entry.caloriesGoal) / entry.caloriesGoal <= 0.1) maintain.push('calories at ' + UI.fmtInt(entry.calories) + ' kcal');
+        if (entry.waterMl > 0 && entry.waterPct >= 80) maintain.push('water at ' + UI.fmtInt(entry.waterMl) + ' ml');
+        if (entry.protein > 0 && goals.protein > 0 && entry.protein >= goals.protein * 0.9) maintain.push('protein at ' + Math.round(entry.protein) + ' g');
+        if (entry.habitsCompleted > 0 && entry.habitPct >= 80) maintain.push('protocol at ' + entry.habitsCompleted + '/' + entry.habitsTotal);
+        if (entry.sleepHours != null && entry.sleepHours >= 7) maintain.push('sleep at ' + entry.sleepHours.toFixed(1) + ' h');
+        if (entry.workoutDone) maintain.push('training logged');
+        if (list.length < 2 && maintain.length) list.push('Keep ' + maintain.slice(0, 2).join(' and ') + ' — those inputs are already working.');
+        if (list.length < 2 && maintain.length > 2) list.push('Also keep ' + maintain.slice(2, 4).join(' and ') + ' consistent tomorrow.');
+        if (list.length < 2 && maintain.length) list.push('Repeat ' + maintain[0] + ' tomorrow; the logged targets are working.');
+        if (!list.length) list.push('No target gaps in the logged metrics — keep the same inputs tomorrow.');
+        return list.slice(0, 3);
+      }
+      function wrappedChart(rows, sectionNumber, empty) {
+        var maxCal = 1, maxWater = 1;
+        rows.forEach(function (row) {
+          maxCal = Math.max(maxCal, row.calories || 0, row.calorieTarget || 0);
+          maxWater = Math.max(maxWater, row.water || 0, row.waterGoal || 0);
+        });
+        var cols = rows.map(function (row) {
+          var calH = Math.max(4, Math.round((row.calories || 0) / maxCal * 100));
+          var waterH = Math.max(4, Math.round((row.water || 0) / maxWater * 100));
+          return '<div class="wrapped-chart-col" title="' + esc(row.label + ': ' + UI.fmtInt(row.calories) + ' kcal · ' + UI.fmtInt(row.water) + ' ml') + '">' +
+            '<div class="wrapped-bar-pair"><span class="wrapped-bar is-cal" style="height:' + calH + '%"></span><span class="wrapped-bar is-water" style="height:' + waterH + '%"></span></div>' +
+            '<span class="wrapped-chart-label">' + esc(row.label) + '</span></div>';
+        }).join('');
+        return '<section class="wrapped-section wrapped-chart-section">' + wrappedSection(sectionNumber || '04', 'Last 7 days') +
+          (empty ? '<p class="tiny" style="margin:-2px 0 8px">No logged days yet — today starts the chart.</p>' : '') +
+          '<div class="wrapped-chart' + (empty ? ' is-empty' : '') + '">' + cols + '</div>' +
+          '<div class="wrapped-chart-legend"><span><i class="wrapped-dot is-cal"></i> Calories</span><span><i class="wrapped-dot is-water"></i> Water</span></div></section>';
+      }
+      function renderWrapped() {
+        var entry = AppStore.yesterdayEntry();
+        var summary = AppStore.summary();
+        var goals = AppStore.get().goals;
+        var hasData = !!(entry && !entry.noData);
+        var date = entry && entry.date ? entry.date : AppStore.addDays(AppStore.todayISO(), -1);
+        $('wrappedDate').textContent = AppStore.formatDateLong(date);
+        $('wrappedStreak').textContent = summary.streak.current;
+        $('wrappedTitle').textContent = hasData ? 'Yesterday, in numbers.' : 'No data yesterday — let’s make today count.';
+        var body = '';
+
+        if (!hasData) {
+          body += '<section class="wrapped-section"><div class="wrapped-empty-note">No meals, water, habits or check-ins were archived for yesterday. Here is today’s clean slate.</div></section>';
+          body += '<section class="wrapped-section">' + wrappedSection('01', 'Today’s targets') +
+            '<div class="wrapped-stats">' +
+            wrappedStat('Calories', UI.fmtInt(summary.calorieTarget), 'kcal target today') +
+            wrappedStat('Protein', UI.fmtInt(summary.proteinTarget), 'g target today') +
+            wrappedStat('Water', UI.fmtInt(summary.waterGoal), 'ml target today') +
+            wrappedStat('Sleep', '8 h', 'aim for a consistent window') +
+            '</div></section>';
+          body += '<section class="wrapped-section">' + wrappedSection('02', 'Start here') +
+            '<div class="wrapped-list">' +
+            '<div class="wrapped-note is-improve"><span>01</span><p>Log breakfast before 10am and aim for about ' + Math.round(goals.protein * 0.3) + ' g protein.</p></div>' +
+            '<div class="wrapped-note is-improve"><span>02</span><p>Drink 500 ml of water before noon; your full target is ' + UI.fmtInt(summary.waterGoal) + ' ml.</p></div>' +
+            '<div class="wrapped-note is-improve"><span>03</span><p>Check one protocol habit before 6pm — start with the easiest one on Today’s Protocol.</p></div>' +
+            '</div></section>';
+        } else {
+          body += '<section class="wrapped-section">' + wrappedSection('01', 'What you did') +
+            '<div class="wrapped-stats">' +
+            wrappedStat('Calories', UI.fmtInt(entry.calories), UI.fmtInt(entry.calories) + ' / ' + UI.fmtInt(entry.caloriesGoal) + ' kcal · ' + pctOf(entry.calories, entry.caloriesGoal) + '%', pctOf(entry.calories, entry.caloriesGoal), entry.calories > entry.caloriesGoal * 1.05 ? 'over' : '') +
+            wrappedStat('Water', UI.fmtInt(entry.waterMl), UI.fmtInt(entry.waterMl) + ' / ' + UI.fmtInt(entry.waterGoal) + ' ml · ' + Math.round(entry.waterPct) + '%', entry.waterPct, 'cyan') +
+            wrappedStat('Habits', entry.habitsCompleted + ' / ' + entry.habitsTotal, Math.round(entry.habitPct) + '% complete', entry.habitPct, 'violet') +
+            wrappedStat('Protein', Math.round(entry.protein) + ' g', 'of ' + goals.protein + ' g · ' + pctOf(entry.protein, goals.protein) + '%', pctOf(entry.protein, goals.protein), 'sage') +
+            wrappedStat('Weight', entry.weightKg != null ? entry.weightKg.toFixed(1) + ' kg' : '—', entry.weightKg != null ? 'logged' : 'not logged') +
+            wrappedStat('Sleep', entry.sleepHours != null ? entry.sleepHours.toFixed(1) + ' h' : '—', entry.sleepHours != null ? 'quality ' + (entry.sleepQuality || '—') + '/5' : 'not logged', entry.sleepHours != null ? entry.sleepHours / 8 * 100 : null, 'sage') +
+            wrappedStat('Workout', entry.workoutDone ? 'Yes' : 'No', entry.workoutDone ? (entry.workoutType || 'session logged') : 'no session logged', entry.workoutDone ? 100 : 0, 'ochre') +
+            wrappedStat('Energy', entry.energy != null ? entry.energy + '/10' : '—', entry.energy != null ? 'self-reported' : 'not logged', entry.energy != null ? entry.energy * 10 : null, 'persimmon') +
+            '</div></section>';
+          body += '<section class="wrapped-section">' + wrappedSection('02', 'What went well') +
+            '<div class="wrapped-list">' + wrappedWins(entry, goals).map(function (win, i) {
+              return '<div class="wrapped-note is-good"><span>' + String(i + 1).padStart(2, '0') + '</span><p>' + esc(win) + '</p></div>';
+            }).join('') + '</div></section>';
+          var hasTargetGaps = wrappedHasTargetGaps(entry, goals);
+          body += '<section class="wrapped-section">' + wrappedSection('03', 'Improve today') +
+            (hasTargetGaps ? '' : '<div class="wrapped-note is-good"><span>✓</span><p>No target gaps in yesterday’s logged data — protect the inputs that worked.</p></div>') +
+            '<div class="wrapped-list">' + wrappedImprovements(entry, goals).map(function (item, i) {
+              return '<div class="wrapped-note is-improve"><span>' + String(i + 1).padStart(2, '0') + '</span><p>' + esc(item) + '</p></div>';
+            }).join('') + '</div></section>';
+        }
+        body += wrappedChart(AppStore.series(7), hasData ? '04' : '03', !hasData);
+        $('wrappedBody').innerHTML = body;
+        UI.refreshIcons();
+      }
+      function openWrapped() {
+        var modal = $('wrappedModal');
+        if (!modal) return;
+        if (!modal.hidden) return;
+        wrappedReturnFocus = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+        renderWrapped();
+        wrappedClosing = false;
+        modal.hidden = false;
+        modal.classList.remove('is-closing');
+        document.documentElement.style.overflow = 'hidden';
+        window.requestAnimationFrame(function () { modal.classList.add('is-open'); });
+        AppStore.markWrappedSeen();
+        var scroller = modal.querySelector('.wrapped-scroll');
+        if (scroller) scroller.scrollTop = 0;
+        var go = $('wrappedGo');
+        if (go) window.setTimeout(function () { go.focus({ preventScroll: true }); if (scroller) scroller.scrollTop = 0; }, 60);
+      }
+      function closeWrapped() {
+        var modal = $('wrappedModal');
+        if (!modal || modal.hidden || wrappedClosing) return;
+        wrappedClosing = true;
+        AppStore.markWrappedSeen();
+        modal.classList.add('is-closing');
+        modal.classList.remove('is-open');
+        window.setTimeout(function () {
+          modal.hidden = true;
+          modal.classList.remove('is-closing');
+          document.documentElement.style.overflow = '';
+          wrappedClosing = false;
+          var target = wrappedReturnFocus;
+          wrappedReturnFocus = null;
+          if (target && document.contains(target) && target.focus) target.focus({ preventScroll: true });
+        }, 400);
+      }
+
       document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-wrapped-open]')) { openWrapped(); return; }
+        if (e.target.closest('[data-wrapped-close]')) { closeWrapped(); return; }
+        if (e.target.closest('#wrappedGo')) { closeWrapped(); return; }
+        var details = e.target.closest('#wrappedDetails');
+        if (details) {
+          e.preventDefault();
+          closeWrapped();
+          window.setTimeout(function () { window.location.href = './health.html'; }, 260);
+          return;
+        }
         var water = e.target.closest('[data-water-add]');
         if (water) {
           var ml = Number(water.getAttribute('data-water-add'));
@@ -335,17 +576,40 @@
           else UI.toast(res.error, 'error');
           return;
         }
+        var protocol = e.target.closest('[data-protocol-id]');
+        if (protocol) {
+          var protocolId = protocol.getAttribute('data-protocol-id');
+          var protocolResult = AppStore.toggleProtocol(protocolId);
+          if (protocolResult.ok) UI.toast(protocolResult.done ? 'Protocol step complete.' : 'Protocol step unchecked.', protocolResult.done ? 'success' : 'info');
+          else UI.toast(protocolResult.error, 'error');
+          return;
+        }
         var habit = e.target.closest('[data-habit-id]');
         if (habit) {
           var id = habit.getAttribute('data-habit-id');
           var result = AppStore.toggleHabit(id);
-          if (result.ok) UI.toast(result.done ? 'Protocol habit complete.' : 'Habit unchecked.', result.done ? 'success' : 'info');
+          if (result.ok) UI.toast(result.done ? 'Habit complete.' : 'Habit unchecked.', result.done ? 'success' : 'info');
           else UI.toast(result.error, 'error');
         }
       });
 
+      document.addEventListener('keydown', function (e) {
+        var modal = $('wrappedModal');
+        if (e.key === 'Escape') { closeWrapped(); return; }
+        if (e.key !== 'Tab' || !modal || modal.hidden) return;
+        var focusable = modal.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])');
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+
       AppStore.subscribe(render);
       render();
+      window.setTimeout(function () {
+        if (AppStore.get().onboardingComplete && !AppStore.wrappedSeenToday()) openWrapped();
+      }, 700);
     });
   </script>
 </body>

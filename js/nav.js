@@ -277,6 +277,10 @@
   }
 
   function init() {
+    if (global.AppStore && typeof global.AppStore.needsOnboarding === 'function' && global.AppStore.needsOnboarding()) {
+      global.location.replace('./onboarding.html');
+      return;
+    }
     injectShell();
     initRanges();
     document.addEventListener('input', function (e) {

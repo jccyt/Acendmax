@@ -14,21 +14,13 @@
 
   var FACE_SHAPES = ['Oval', 'Square', 'Rectangle', 'Round', 'Heart', 'Diamond'];
   var PERIODS = ['morning', 'daytime', 'evening'];
-
-  var BUILTIN_HABITS = [
-    { id: 'am-cleanse', period: 'morning', label: 'Cleanse + Vitamin C + SPF 50', desc: 'Gentle cleanse, antioxidant layer, broad-spectrum sunscreen.' },
-    { id: 'am-water', period: 'morning', label: '500 ml water on waking', desc: 'Rehydrate after overnight fluid loss before coffee.' },
-    { id: 'am-posture', period: 'morning', label: 'Chin tucks + tongue posture', desc: '10 slow chin tucks; tongue flat on the palate, lips sealed.' },
-    { id: 'am-lymph', period: 'morning', label: '5-min gua sha / lymphatic drainage', desc: 'Feather-light strokes outward from the face center, down the neck.' },
-    { id: 'day-protein', period: 'daytime', label: 'Hit daily protein target', desc: 'Spread protein across 3–4 meals for muscle retention.' },
-    { id: 'day-walk', period: 'daytime', label: '10-minute walk after a meal', desc: 'Improves post-meal glucose control and digestion.' },
-    { id: 'day-spf', period: 'daytime', label: 'Reapply SPF when outdoors', desc: 'Every 2–3 hours of direct sun exposure.' },
-    { id: 'day-posture', period: 'daytime', label: 'Posture reset: screens at eye level', desc: 'Unround the shoulders, tuck the chin, breathe into the ribs.' },
-    { id: 'pm-cleanse', period: 'evening', label: 'Double cleanse', desc: 'Oil cleanse first, then a gentle water-based cleanser.' },
-    { id: 'pm-retinoid', period: 'evening', label: 'Retinoid + moisturizer', desc: 'Pea-sized retinoid; buffer with moisturizer if you are new to it.' },
-    { id: 'pm-lips', period: 'evening', label: 'Lip balm + under-eye care', desc: 'Occlusive balm and a hydrating eye cream.' },
-    { id: 'pm-sleep', period: 'evening', label: 'Sleep 7.5–9 h, screens off 45 min before', desc: 'Dark, cool room and a consistent sleep window.' }
-  ];
+  var SKIN_TYPES = ['oily', 'dry', 'combination', 'acne', 'sensitive'];
+  var SKIN_CONCERNS = ['acne', 'blackheads', 'dark-circles', 'uneven-tone', 'redness', 'dry-patches', 'none'];
+  var WATER_HABITS = ['lt1', '1-2', '2plus'];
+  var WORKOUT_FREQUENCIES = ['0', '1-2', '3-4', '5plus'];
+  var DIET_PREFERENCES = ['none', 'vegetarian', 'vegan', 'halal', 'lactose-free', 'high-protein'];
+  var EXPERIENCES = ['beginner', 'intermediate', 'advanced'];
+  var ONBOARDING_DRAFT_KEY = 'acendmax_onboarding_draft_v1';
 
   var ACTIVITY_LEVELS = {
     sedentary: { label: 'Sedentary', factor: 1.2, hint: 'Desk job, little exercise' },
@@ -182,6 +174,8 @@
       waterMl: 0,
       habits: {},
       biometrics: emptyBiometrics(),
+      protocol: {},
+      protocolPlan: [],
       archived: false,
       finishedAt: null
     };
@@ -196,6 +190,13 @@
       activity: 'moderate',
       goal: 'maintain',
       skinType: 'combination',
+      skinConcerns: ['none'],
+      sleepHours: 7.5,
+      sleepQuality: 3,
+      waterHabit: '1-2',
+      workoutFrequency: '3-4',
+      dietPreference: ['none'],
+      experience: 'beginner',
       faceShape: null,
       faceShapeMode: 'auto'
     };
@@ -206,6 +207,8 @@
       version: VERSION,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      onboardingComplete: false,
+      wrappedSeenDate: null,
       profile: profile,
       goals: computeTargets(profile),
       today: emptyDay(todayISO()),
@@ -216,6 +219,29 @@
       settings: { toastSounds: false, waterPresets: [250, 500, 750, 1000] }
     };
   }
+  function hasMeaningfulUsage(raw) {
+    if (!raw || typeof raw !== 'object') return false;
+    if (raw.profile) {
+      var p = raw.profile;
+      if (String(p.name || '').trim()) return true;
+      if (p.heightCm != null && num(p.heightCm, 178) !== 178) return true;
+      if (p.weightKg != null && num(p.weightKg, 75) !== 75) return true;
+      if (p.age != null && num(p.age, 24) !== 24) return true;
+      if (p.goal && p.goal !== 'maintain') return true;
+      if (p.activity && p.activity !== 'moderate') return true;
+      if (p.faceShape) return true;
+    }
+    if (Array.isArray(raw.scans) && raw.scans.length) return true;
+    if (Array.isArray(raw.history) && raw.history.length) return true;
+    if (Array.isArray(raw.customHabits) && raw.customHabits.length) return true;
+    if (Array.isArray(raw.recentMeals) && raw.recentMeals.length) return true;
+    var today = raw.today || {};
+    if (Array.isArray(today.meals) && today.meals.length) return true;
+    if (num(today.waterMl, 0) > 0) return true;
+    if (today.habits && Object.keys(today.habits).some(function (k) { return !!today.habits[k]; })) return true;
+    var b = today.biometrics || {};
+    return b.weightKg != null || b.sleepHours != null || b.energy != null || !!b.workoutDone;
+  }
 
   function mergeHabits(obj) {
     var out = {};
@@ -225,6 +251,33 @@
       });
     }
     return out;
+  }
+  function sanitizeProtocolPlan(list) {
+    var seen = {};
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (id) {
+      return typeof id === 'string' && id.length > 0 && id.length < 80 && !seen[id] && (seen[id] = true);
+    }).slice(0, 40);
+  }
+  function samePlan(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function sanitizeEnumArray(value, allowed, noneKey) {
+    if (!Array.isArray(value)) return noneKey ? [noneKey] : [];
+    var seen = {};
+    var out = [];
+    value.forEach(function (item) {
+      if (allowed.indexOf(item) < 0 || seen[item]) return;
+      seen[item] = true;
+      out.push(item);
+    });
+    if (noneKey && out.indexOf(noneKey) >= 0 && out.length > 1) {
+      out = out.filter(function (item) { return item !== noneKey; });
+    }
+    if (!out.length) return noneKey ? [noneKey] : [];
+    return out.slice(0, allowed.length);
   }
   function sanitizeMeals(list) {
     if (!Array.isArray(list)) return [];
@@ -317,7 +370,14 @@
     profile.activity = ACTIVITY_LEVELS[profile.activity] ? profile.activity : 'moderate';
     if (profile.goal === 'cut') profile.goal = 'aggressive';
     profile.goal = GOALS[profile.goal] ? profile.goal : 'maintain';
-    profile.skinType = ['oily', 'dry', 'combination', 'acne'].indexOf(profile.skinType) >= 0 ? profile.skinType : 'combination';
+    profile.skinType = SKIN_TYPES.indexOf(profile.skinType) >= 0 ? profile.skinType : 'combination';
+    profile.skinConcerns = sanitizeEnumArray(profile.skinConcerns, SKIN_CONCERNS, 'none');
+    profile.sleepHours = clamp(num(profile.sleepHours, 7.5), 4, 12);
+    profile.sleepQuality = clamp(Math.round(num(profile.sleepQuality, 3)), 0, 5);
+    profile.waterHabit = WATER_HABITS.indexOf(profile.waterHabit) >= 0 ? profile.waterHabit : '1-2';
+    profile.workoutFrequency = WORKOUT_FREQUENCIES.indexOf(profile.workoutFrequency) >= 0 ? profile.workoutFrequency : '3-4';
+    profile.dietPreference = sanitizeEnumArray(profile.dietPreference, DIET_PREFERENCES, 'none');
+    profile.experience = EXPERIENCES.indexOf(profile.experience) >= 0 ? profile.experience : 'beginner';
     profile.faceShape = FACE_SHAPES.indexOf(profile.faceShape) >= 0 ? profile.faceShape : null;
     // Explicit source so a manual choice is durable and "Auto" can follow the latest scan.
     var savedMode = raw.profile && raw.profile.faceShapeMode;
@@ -345,14 +405,22 @@
       return { ml: clamp(num(w && w.ml, 0), 0, 4000), at: (w && w.at) || new Date().toISOString() };
     }) : [];
     today.habits = mergeHabits(todayRaw.habits);
+    today.protocol = mergeHabits(todayRaw.protocol);
+    today.protocolPlan = sanitizeProtocolPlan(todayRaw.protocolPlan);
     today.biometrics = sanitizeBiometrics(todayRaw.biometrics);
     today.archived = !!todayRaw.archived;
     today.finishedAt = todayRaw.finishedAt || null;
+    var onboardingComplete = typeof raw.onboardingComplete === 'boolean'
+      ? raw.onboardingComplete
+      : hasMeaningfulUsage(raw);
+    var wrappedSeenDate = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.wrappedSeenDate || '')) ? raw.wrappedSeenDate : null;
 
     var state = {
       version: VERSION,
       createdAt: raw.createdAt || base.createdAt,
       updatedAt: raw.updatedAt || base.updatedAt,
+      onboardingComplete: onboardingComplete,
+      wrappedSeenDate: wrappedSeenDate,
       profile: profile,
       goals: goals,
       today: today,
@@ -506,16 +574,56 @@
 
   /* ---------- summaries ---------- */
   function habitList() {
-    var custom = state.customHabits.map(function (h) {
+    return state.customHabits.map(function (h) {
       return { id: h.id, label: h.label, desc: h.desc, period: h.period, custom: true };
     });
-    return BUILTIN_HABITS.map(function (h) { return Object.assign({ custom: false }, h); }).concat(custom);
+  }
+  function protocolIds(day) {
+    return sanitizeProtocolPlan(day && day.protocolPlan);
   }
   function habitStats(day) {
     day = day || state.today;
-    var list = habitList();
-    var done = list.filter(function (h) { return !!day.habits[h.id]; }).length;
-    return { done: done, total: list.length, pct: list.length ? (done / list.length) * 100 : 0 };
+    var custom = habitList();
+    var plan = protocolIds(day);
+    var protocolDone = plan.filter(function (id) { return !!day.protocol[id]; }).length;
+    var customDone = custom.filter(function (h) { return !!day.habits[h.id]; }).length;
+    var done = protocolDone + customDone;
+    var total = plan.length + custom.length;
+    return {
+      done: done,
+      total: total,
+      pct: total ? (done / total) * 100 : 0,
+      protocolDone: protocolDone,
+      protocolTotal: plan.length,
+      customDone: customDone,
+      customTotal: custom.length
+    };
+  }
+  function setProtocolPlan(ids, options) {
+    // Archive yesterday before writing today's plan, so history keeps its own counts.
+    rolloverIfNeeded();
+    var clean = sanitizeProtocolPlan(ids);
+    var current = protocolIds(state.today);
+    if (samePlan(clean, current)) return { ok: true, changed: false, plan: clean.slice() };
+    state.today.protocolPlan = clean;
+    if (!persist()) return persistFailed();
+    if (!options || !options.silent) emit('protocol-plan');
+    return { ok: true, changed: true, plan: clean.slice() };
+  }
+  function refreshProtocolPlanState() {
+    if (!global.Personalize || typeof global.Personalize.buildPlan !== 'function') return false;
+    var plan = global.Personalize.buildPlan(state.profile, state.goals, latestScan());
+    var clean = sanitizeProtocolPlan((plan.today || []).map(function (item) { return item.id; }));
+    if (samePlan(clean, protocolIds(state.today))) return false;
+    state.today.protocolPlan = clean;
+    return true;
+  }
+  function syncProtocolPlan() {
+    if (!global.Personalize || typeof global.Personalize.buildPlan !== 'function') return null;
+    var plan = global.Personalize.buildPlan(state.profile, state.goals, latestScan());
+    var changed = refreshProtocolPlanState();
+    if (changed && !persist()) return null;
+    return plan;
   }
   function mealTotals(meals) {
     return {
@@ -570,7 +678,9 @@
     return {
       date: date, calories: 0, protein: 0, carbs: 0, fat: 0, waterMl: 0,
       waterGoal: g.waterMl, caloriesGoal: g.calorieTarget,
-      habitsCompleted: 0, habitsTotal: habitList().length, habitPct: 0, waterPct: 0,
+      habitsCompleted: 0,
+      habitsTotal: protocolIds(state.today).length + habitList().length,
+      habitPct: 0, waterPct: 0,
       weightKg: null, sleepHours: null, sleepQuality: 0, energy: null,
       workoutDone: false, workoutType: '', noData: true
     };
@@ -783,6 +893,18 @@
     emit('habits');
     return { ok: true, done: !!state.today.habits[id], stats: habitStats(state.today) };
   }
+  function toggleProtocol(id) {
+    touch();
+    id = String(id || '');
+    if (!id || id.length > 80) return { ok: false, error: 'That protocol step is not valid.' };
+    var plan = protocolIds(state.today);
+    if (plan.length && plan.indexOf(id) < 0) return { ok: false, error: 'Refresh the protocol before checking that step.' };
+    markDayActive();
+    state.today.protocol[id] = !state.today.protocol[id];
+    if (!persist()) return persistFailed();
+    emit('protocol');
+    return { ok: true, done: !!state.today.protocol[id], stats: habitStats(state.today) };
+  }
   function addCustomHabit(data) {
     data = data || {};
     var label = String(data.label || '').trim().replace(/\s+/g, ' ');
@@ -886,7 +1008,14 @@
     p.activity = ACTIVITY_LEVELS[p.activity] ? p.activity : 'moderate';
     if (p.goal === 'cut') p.goal = 'aggressive';
     p.goal = GOALS[p.goal] ? p.goal : 'maintain';
-    p.skinType = ['oily', 'dry', 'combination', 'acne'].indexOf(p.skinType) >= 0 ? p.skinType : 'combination';
+    p.skinType = SKIN_TYPES.indexOf(p.skinType) >= 0 ? p.skinType : 'combination';
+    p.skinConcerns = sanitizeEnumArray(p.skinConcerns, SKIN_CONCERNS, 'none');
+    p.sleepHours = clamp(num(p.sleepHours, 7.5), 4, 12);
+    p.sleepQuality = clamp(Math.round(num(p.sleepQuality, 3)), 0, 5);
+    p.waterHabit = WATER_HABITS.indexOf(p.waterHabit) >= 0 ? p.waterHabit : '1-2';
+    p.workoutFrequency = WORKOUT_FREQUENCIES.indexOf(p.workoutFrequency) >= 0 ? p.workoutFrequency : '3-4';
+    p.dietPreference = sanitizeEnumArray(p.dietPreference, DIET_PREFERENCES, 'none');
+    p.experience = EXPERIENCES.indexOf(p.experience) >= 0 ? p.experience : 'beginner';
     if (FACE_SHAPES.indexOf(p.faceShape) < 0) p.faceShape = null;
     p.faceShapeMode = p.faceShapeMode === 'manual' && p.faceShape ? 'manual' : 'auto';
     if (p.faceShapeMode === 'auto') {
@@ -895,6 +1024,7 @@
     }
     state.profile = p;
     state.goals = computeTargets(p);
+    refreshProtocolPlanState();
     if (!persist()) return persistFailed();
     emit('profile');
     return { ok: true, goals: deepClone(state.goals), profile: deepClone(state.profile) };
@@ -910,6 +1040,7 @@
       state.profile.faceShape = shape;
       state.profile.faceShapeMode = 'manual';
     }
+    refreshProtocolPlanState();
     if (!persist()) return persistFailed();
     emit('face-shape');
     return { ok: true, shape: state.profile.faceShape, mode: state.profile.faceShapeMode };
@@ -927,6 +1058,7 @@
       state.profile.faceShape = clean.faceShape;
       state.profile.faceShapeMode = 'auto';
     }
+    refreshProtocolPlanState();
     if (!persist()) return persistFailed();
     emit('scan');
     return { ok: true, scan: clean, error: null };
@@ -940,6 +1072,7 @@
       var latest = latestScan();
       state.profile.faceShape = latest && latest.faceShape ? latest.faceShape : null;
     }
+    refreshProtocolPlanState();
     if (!persist()) return persistFailed();
     emit('scan');
     return { ok: true };
@@ -953,6 +1086,68 @@
     if (!persist()) return persistFailed();
     emit('archive', { entry: entry });
     return { ok: true, entry: entry };
+  }
+
+  /* ---------- onboarding ---------- */
+  function needsOnboarding() { return !state.onboardingComplete; }
+
+  function completeOnboarding(payload) {
+    payload = payload || {};
+    var patch = payload.profile || payload;
+    var scan = payload.scan || null;
+    if (scan) {
+      var saved = saveScan(scan);
+      if (!saved.ok) return saved;
+      if (!patch.faceShape && saved.scan && saved.scan.faceShape) {
+        patch.faceShape = saved.scan.faceShape;
+        patch.faceShapeMode = 'auto';
+      }
+    }
+    var result = updateProfile(patch);
+    if (!result.ok) return result;
+    state.onboardingComplete = true;
+    state.wrappedSeenDate = null;
+    clearOnboardingDraft();
+    if (!persist()) return persistFailed();
+    emit('onboarding');
+    return { ok: true, goals: deepClone(state.goals), profile: deepClone(state.profile) };
+  }
+
+  function saveOnboardingDraft(draft) {
+    try {
+      global.localStorage.setItem(ONBOARDING_DRAFT_KEY, JSON.stringify(draft || {}));
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: 'The browser could not save your draft. You can keep going in this tab.' };
+    }
+  }
+  function readOnboardingDraft() {
+    try {
+      var text = global.localStorage.getItem(ONBOARDING_DRAFT_KEY);
+      if (!text) return null;
+      var parsed = JSON.parse(text);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    } catch (e) { return null; }
+  }
+  function clearOnboardingDraft() {
+    try { global.localStorage.removeItem(ONBOARDING_DRAFT_KEY); } catch (e) { /* unavailable */ }
+  }
+
+  /* ---------- daily wrapped ---------- */
+  function wrappedSeenToday() { return state.wrappedSeenDate === todayISO(); }
+  function markWrappedSeen() {
+    state.wrappedSeenDate = todayISO();
+    if (!persist()) return persistFailed();
+    emit('wrapped');
+    return { ok: true };
+  }
+  function yesterdayEntry() {
+    touch();
+    var date = addDays(todayISO(), -1);
+    for (var i = 0; i < state.history.length; i++) {
+      if (state.history[i].date === date) return deepClone(state.history[i]);
+    }
+    return null;
   }
 
   /* ---------- backup / import / reset ---------- */
@@ -1023,6 +1218,7 @@
   function resetAll() {
     var previous = state;
     state = defaultState();
+    clearOnboardingDraft();
     if (!persist()) { state = previous; return { ok: false, error: lastError }; }
     emit('reset');
     return { ok: true };
@@ -1060,7 +1256,12 @@
     VERSION: VERSION,
     FACE_SHAPES: FACE_SHAPES.slice(),
     PERIODS: PERIODS.slice(),
-    HABITS: BUILTIN_HABITS.map(function (h) { return Object.assign({}, h); }),
+    SKIN_TYPES: SKIN_TYPES.slice(),
+    SKIN_CONCERNS: SKIN_CONCERNS.slice(),
+    WATER_HABITS: WATER_HABITS.slice(),
+    WORKOUT_FREQUENCIES: WORKOUT_FREQUENCIES.slice(),
+    DIET_PREFERENCES: DIET_PREFERENCES.slice(),
+    EXPERIENCES: EXPERIENCES.slice(),
     ACTIVITY_LEVELS: ACTIVITY_LEVELS,
     GOALS: GOALS,
     get: function () { return state; },
@@ -1081,6 +1282,17 @@
     setFaceShape: setFaceShape,
     saveScan: saveScan,
     deleteScan: deleteScan,
+    toggleProtocol: toggleProtocol,
+    setProtocolPlan: setProtocolPlan,
+    syncProtocolPlan: syncProtocolPlan,
+    needsOnboarding: needsOnboarding,
+    completeOnboarding: completeOnboarding,
+    saveOnboardingDraft: saveOnboardingDraft,
+    readOnboardingDraft: readOnboardingDraft,
+    clearOnboardingDraft: clearOnboardingDraft,
+    wrappedSeenToday: wrappedSeenToday,
+    markWrappedSeen: markWrappedSeen,
+    yesterdayEntry: yesterdayEntry,
     latestScan: latestScan,
     getScans: getScans,
     getHistory: getHistory,

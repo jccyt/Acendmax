@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Set up</title>
+  <meta name="description" content="Set up your Acendmax profile: baseline numbers, skin and lifestyle, an optional on-device face scan, and your personalized plan." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23191d18'/%3E%3Cpath d='M32 12 48 52H38l-6-18-6 18H16Z' fill='%23fbfcf6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="onboarding-body">
+  <main class="onboarding-shell">
+    <header class="onboarding-top">
+      <a class="onboarding-brand" href="./index.html" aria-label="Acendmax home">
+        <span class="brand-mark">A</span>
+        <span class="brand-word">acendmax</span>
+      </a>
+      <div class="onboarding-top-meta">
+        <span class="badge badge-slate"><i data-lucide="shield-check"></i> On-device</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="skipBtn" hidden>Skip</button>
+      </div>
+    </header>
+
+    <div class="onboarding-progress-wrap">
+      <div class="onboarding-progress-head">
+        <span>Step <b id="stepNow">1</b> of 4</span>
+        <span id="stepName">Basics</span>
+      </div>
+      <div class="progress-track onboarding-progress" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" id="stepProgressTrack">
+        <div class="progress-fill violet" id="stepProgress" style="width:25%"></div>
+      </div>
+    </div>
+
+    <div id="wizard">
+      <!-- STEP 1 -->
+      <section class="wizard-step is-active" data-step="1" aria-labelledby="step1Title">
+        <div class="wizard-head">
+          <div class="eyebrow"><span class="dot"></span> Step one</div>
+          <h1 class="wizard-title" id="step1Title" tabindex="-1">Start with the numbers that drive everything.</h1>
+          <p class="wizard-sub">These set your calorie, protein and water targets. You can change them later in Health.</p>
+        </div>
+
+        <div class="wizard-grid">
+          <div class="wizard-main">
+            <fieldset class="wizard-fieldset">
+              <legend class="label">Sex / gender <span class="req">Required</span></legend>
+              <div class="choice-grid three" id="genderChoices" role="radiogroup" aria-label="Sex or gender">
+                <button type="button" class="choice-card" data-value="male" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Male</span>
+                  <span class="choice-desc">Uses the male BMR constant.</span>
+                </button>
+                <button type="button" class="choice-card" data-value="female" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Female</span>
+                  <span class="choice-desc">Uses the female BMR constant.</span>
+                </button>
+                <button type="button" class="choice-card" data-value="other" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Other</span>
+                  <span class="choice-desc">Uses a neutral average constant.</span>
+                </button>
+              </div>
+              <p class="field-error" id="err-gender" role="alert"></p>
+            </fieldset>
+
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label class="label" for="age">Age</label>
+                <div class="input-suffix">
+                  <input class="input num" id="age" type="number" min="13" max="80" step="1" inputmode="numeric" placeholder="24" autocomplete="off" />
+                  <span class="suffix">yrs</span>
+                </div>
+                <p class="field-error" id="err-age" role="alert"></p>
+              </div>
+              <div class="field">
+                <label class="label" for="height">Height</label>
+                <div class="input-suffix">
+                  <input class="input num" id="height" type="number" min="130" max="220" step="0.1" inputmode="decimal" placeholder="178" autocomplete="off" />
+                  <span class="suffix">cm</span>
+                </div>
+                <p class="conversion" id="heightConvert">—</p>
+                <p class="field-error" id="err-height" role="alert"></p>
+              </div>
+              <div class="field">
+                <label class="label" for="weight">Weight</label>
+                <div class="input-suffix">
+                  <input class="input num" id="weight" type="number" min="30" max="200" step="0.1" inputmode="decimal" placeholder="75" autocomplete="off" />
+                  <span class="suffix">kg</span>
+                </div>
+                <p class="conversion" id="weightConvert">—</p>
+                <p class="field-error" id="err-weight" role="alert"></p>
+              </div>
+            </div>
+
+            <fieldset class="wizard-fieldset">
+              <legend class="label">Goal <span class="req">Required</span></legend>
+              <div class="choice-grid three" id="goalChoices" role="radiogroup" aria-label="Goal">
+                <button type="button" class="choice-card" data-value="leanbulk" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Lean bulk</span>
+                  <span class="choice-desc">A small surplus for strength and size.</span>
+                </button>
+                <button type="button" class="choice-card" data-value="maintain" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Maintain</span>
+                  <span class="choice-desc">Recomposition: hold weight, build strength.</span>
+                </button>
+                <button type="button" class="choice-card" data-value="aggressive" role="radio" aria-checked="false">
+                  <span class="choice-check"><i data-lucide="check"></i></span>
+                  <span class="choice-title">Aggressive cut</span>
+                  <span class="choice-desc">A faster deficit to reveal definition.</span>
+                </button>
+              </div>
+              <p class="field-error" id="err-goal" role="alert"></p>
+            </fieldset>
+
+            <div class="field">
+              <label class="label" for="activity">Activity level</label>
+              <select class="select" id="activity">
+                <option value="sedentary">Sedentary — desk job, little exercise</option>
+                <option value="light">Lightly active — 1–3 easy sessions a week</option>
+                <option value="moderate">Moderately active — 3–5 sessions a week</option>
+                <option value="active">Very active — 6–7 hard sessions a week</option>
+                <option value="athlete">Extremely active — physical job or two-a-days</option>
+              </select>
+              <p class="field-error" id="err-activity" role="alert"></p>
+            </div>
+          </div>
+
+          <aside class="preview-card" aria-live="polite">
+            <div class="preview-kicker">Live estimate</div>
+            <div class="preview-values">
+              <div class="preview-stat">
+                <span class="preview-number" id="previewCalories">—</span>
+                <span class="preview-unit">kcal / day</span>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-number" id="previewProtein">—</span>
+                <span class="preview-unit">g protein</span>
+              </div>
+              <div class="preview-stat">
+                <span class="preview-number" id="previewWater">—</span>
+                <span class="preview-unit">ml water</span>
+              </div>
+            </div>
+            <div class="preview-rule"></div>
+            <p class="preview-note" id="previewGoalNote">Fill in your basics to see your targets update in real time.</p>
+            <p class="preview-note tiny">Mifflin–St Jeor × activity × goal. An estimate, not a prescription.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="wizard-step" data-step="2" aria-labelledby="step2Title" hidden>
+        <div class="wizard-head">
+          <div class="eyebrow"><span class="dot"></span> Step two</div>
+          <h1 class="wizard-title" id="step2Title" tabindex="-1">Skin, sleep and the shape of your week.</h1>
+          <p class="wizard-sub">This is what turns the generic checklist into a protocol for you. Defaults are fine if you are unsure.</p>
+        </div>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Skin type</legend>
+          <div class="choice-grid four" id="skinTypeChoices" role="radiogroup" aria-label="Skin type">
+            <button type="button" class="choice-card" data-value="oily" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">Oily</span>
+              <span class="choice-desc">Shine by midday, visible pores.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="dry" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">Dry</span>
+              <span class="choice-desc">Tight or flaky after cleansing.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="combination" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">Combination</span>
+              <span class="choice-desc">Oily T-zone, normal cheeks.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="sensitive" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">Sensitive</span>
+              <span class="choice-desc">Stings or flushes easily.</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Skin concerns <span class="hint">Pick all that apply</span></legend>
+          <div class="chip-row" id="concernChips">
+            <button type="button" class="chip concern-chip" data-concern="acne">Acne <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="blackheads">Blackheads <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="dark-circles">Dark circles <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="uneven-tone">Uneven tone <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="redness">Redness <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="dry-patches">Dry patches <i data-lucide="check"></i></button>
+            <button type="button" class="chip concern-chip" data-concern="none">None <i data-lucide="check"></i></button>
+          </div>
+        </fieldset>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <div class="label-row">
+              <label class="label" for="sleepHours">Sleep</label>
+              <span class="range-value" id="sleepHoursValue">7.5 h</span>
+            </div>
+            <input class="range" id="sleepHours" type="range" min="4" max="12" step="0.5" value="7.5" />
+            <div class="range-scale"><span>4 h</span><span>8 h</span><span>12 h</span></div>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <span class="label">Sleep quality</span>
+              <span class="range-value" id="sleepQualityValue">3 / 5</span>
+            </div>
+            <div class="star-picker" id="sleepStars" role="group" aria-label="Sleep quality, zero to five">
+              <button type="button" class="star-btn" data-star="1" aria-label="1 star" aria-pressed="false"><i data-lucide="star"></i></button>
+              <button type="button" class="star-btn" data-star="2" aria-label="2 stars" aria-pressed="false"><i data-lucide="star"></i></button>
+              <button type="button" class="star-btn" data-star="3" aria-label="3 stars" aria-pressed="false"><i data-lucide="star"></i></button>
+              <button type="button" class="star-btn" data-star="4" aria-label="4 stars" aria-pressed="false"><i data-lucide="star"></i></button>
+              <button type="button" class="star-btn" data-star="5" aria-label="5 stars" aria-pressed="false"><i data-lucide="star"></i></button>
+            </div>
+            <p class="tiny">Tap the same star again to clear it.</p>
+          </div>
+        </div>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Water habit</legend>
+          <div class="choice-grid three" id="waterChoices" role="radiogroup" aria-label="Water habit">
+            <button type="button" class="choice-card" data-value="lt1" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">Less than 1 L</span>
+              <span class="choice-desc">A cup here and there.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="1-2" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">1–2 L</span>
+              <span class="choice-desc">A bottle or two a day.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="2plus" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">2 L+</span>
+              <span class="choice-desc">Hydration is already a habit.</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Workout frequency</legend>
+          <div class="choice-grid four" id="workoutChoices" role="radiogroup" aria-label="Workout frequency">
+            <button type="button" class="choice-card" data-value="0" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">0</span>
+              <span class="choice-desc">No sessions right now.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="1-2" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">1–2</span>
+              <span class="choice-desc">Sessions per week.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="3-4" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">3–4</span>
+              <span class="choice-desc">Sessions per week.</span>
+            </button>
+            <button type="button" class="choice-card" data-value="5plus" role="radio" aria-checked="false">
+              <span class="choice-check"><i data-lucide="check"></i></span>
+              <span class="choice-title">5+</span>
+              <span class="choice-desc">Sessions per week.</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Diet preference <span class="hint">Pick all that apply</span></legend>
+          <div class="chip-row" id="dietChips">
+            <button type="button" class="chip" data-diet="none">No preference <i data-lucide="check"></i></button>
+            <button type="button" class="chip" data-diet="vegetarian">Vegetarian <i data-lucide="check"></i></button>
+            <button type="button" class="chip" data-diet="vegan">Vegan <i data-lucide="check"></i></button>
+            <button type="button" class="chip" data-diet="halal">Halal <i data-lucide="check"></i></button>
+            <button type="button" class="chip" data-diet="lactose-free">Lactose-free <i data-lucide="check"></i></button>
+            <button type="button" class="chip" data-diet="high-protein">High-protein <i data-lucide="check"></i></button>
+          </div>
+        </fieldset>
+
+        <fieldset class="wizard-fieldset">
+          <legend class="label">Training experience</legend>
+          <div class="segmented onboarding-segmented" id="experienceControl" role="radiogroup" aria-label="Training experience">
+            <button type="button" data-value="beginner" role="radio" aria-checked="false">Beginner</button>
+            <button type="button" data-value="intermediate" role="radio" aria-checked="false">Intermediate</button>
+            <button type="button" data-value="advanced" role="radio" aria-checked="false">Advanced</button>
+          </div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="wizard-step" data-step="3" aria-labelledby="step3Title" hidden>
+        <div class="wizard-head">
+          <div class="eyebrow"><span class="dot"></span> Step three</div>
+          <h1 class="wizard-title" id="step3Title" tabindex="-1">Optional: get a baseline for your face.</h1>
+          <p class="wizard-sub">Upload a photo or use the camera. The model runs on this device; the image is not uploaded. Skip and choose a shape if you prefer.</p>
+        </div>
+
+        <div class="scan-layout">
+          <div class="scan-work">
+            <div class="segmented scan-mode-switch" id="scanModeSwitch" role="tablist" aria-label="Scan source">
+              <button type="button" class="is-active" data-scan-mode="upload" role="tab" aria-selected="true">Upload photo</button>
+              <button type="button" data-scan-mode="camera" role="tab" aria-selected="false">Live camera</button>
+            </div>
+            <p class="scan-error" id="scanError" role="alert"></p>
+
+            <div id="uploadPanel">
+              <div class="dropzone" id="scanDropzone" role="button" tabindex="0" aria-label="Upload a face photo">
+                <i data-lucide="image-up"></i>
+                <strong>Drop a front-facing photo here</strong>
+                <span>or click to choose a JPG, PNG or WebP under 20 MB</span>
+              </div>
+              <input type="file" id="scanFile" accept="image/*" hidden />
+              <div class="scan-preview-wrap" id="scanPreviewWrap" hidden>
+                <canvas id="scanPreview" class="scan-preview" aria-label="Selected photo preview"></canvas>
+                <span class="badge badge-cyan" id="scanPreviewBadge">Photo ready</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="analyzeScanBtn" disabled>Analyze photo</button>
+            </div>
+
+            <div id="cameraPanel" hidden>
+              <div class="webcam-frame onboarding-webcam">
+                <video id="onboardingVideo" autoplay playsinline muted></video>
+                <canvas id="onboardingMesh" class="webcam-mesh" aria-hidden="true"></canvas>
+                <div class="align-oval" aria-hidden="true"></div>
+              </div>
+              <div class="quality-checks" id="liveChecks" aria-live="polite">
+                <span class="quality-chip" data-check="face">Face detected</span>
+                <span class="quality-chip" data-check="center">Centered</span>
+                <span class="quality-chip" data-check="light">Lighting</span>
+                <span class="quality-chip" data-check="pose">Front-facing</span>
+              </div>
+              <p class="live-hint" id="liveHint">Press start, then center your face in the oval.</p>
+              <div class="scan-camera-actions">
+                <button type="button" class="btn btn-cyan" id="cameraStartBtn">Start camera</button>
+                <button type="button" class="btn btn-primary" id="captureScanBtn" disabled>Capture &amp; analyze</button>
+                <button type="button" class="btn btn-outline" id="cameraStopBtn" hidden>Stop</button>
+              </div>
+            </div>
+
+            <div class="scan-loading panel" id="scanLoading" hidden>
+              <div class="skeleton skeleton-line w-40"></div>
+              <div class="skeleton skeleton-line w-70"></div>
+              <div class="skeleton skeleton-line w-55"></div>
+              <p class="tiny">Measuring proportions on this device…</p>
+            </div>
+
+            <div class="quality-fail panel" id="qualityFail" hidden>
+              <div class="panel-head">
+                <h3>We need a cleaner scan</h3>
+                <span class="badge badge-rose">Quality check</span>
+              </div>
+              <ul id="qualityFailList"></ul>
+              <button type="button" class="btn btn-outline" id="retryScanBtn">Retry</button>
+            </div>
+
+            <div class="scan-result" id="scanResult" role="presentation" hidden>
+              <div class="scan-result-card" role="dialog" aria-modal="true" aria-labelledby="scanResultTitle">
+                <button type="button" class="scan-result-close" id="scanResultClose" aria-label="Close scan result"><i data-lucide="x"></i></button>
+                <h2 class="sr-only" id="scanResultTitle">Your face scan result</h2>
+                <div class="scan-result-head">
+                  <div class="progress-ring cyan" id="scanRing">
+                    <div class="ring-center">
+                      <div class="ring-value" id="scanScore">—</div>
+                      <div class="ring-label">OF 10</div>
+                    </div>
+                  </div>
+                  <div class="scan-result-meta">
+                    <span class="tier-badge" id="scanTier">—</span>
+                    <span class="badge badge-cyan" id="scanShapeBadge">—</span>
+                    <p class="tiny" id="scanQualityText"></p>
+                  </div>
+                </div>
+                <div class="scan-highlights">
+                  <div>
+                    <h4>Top strengths</h4>
+                    <ul id="scanStrengths"></ul>
+                  </div>
+                  <div>
+                    <h4>Improvement areas</h4>
+                    <ul id="scanImprovements"></ul>
+                  </div>
+                </div>
+                <div class="scan-result-actions">
+                  <button type="button" class="btn btn-outline" id="retakeBtn">Retake</button>
+                  <button type="button" class="btn btn-primary" id="useScanBtn">Use this scan</button>
+                  <button type="button" class="btn btn-ghost" id="scanResultSkip">Skip scan — choose manually</button>
+                </div>
+                <p class="tiny" id="scanSaveStatus" role="status"></p>
+              </div>
+            </div>
+
+            <div class="scan-skip-row">
+              <p class="tiny">No camera or prefer to choose yourself? You can add a scan later in Face Scan.</p>
+              <button type="button" class="btn btn-ghost" id="skipScanBtn">Skip scan — choose shape manually</button>
+            </div>
+          </div>
+
+          <aside class="scan-side panel">
+            <div class="preview-kicker">What the scan checks</div>
+            <ul class="scan-side-list">
+              <li><span>01</span> Face centered in frame</li>
+              <li><span>02</span> Even, soft lighting</li>
+              <li><span>03</span> Front-facing, eyes level</li>
+              <li><span>04</span> Proportions: symmetry, thirds, eyes, jaw</li>
+            </ul>
+            <div class="privacy-note">
+              <i data-lucide="shield-check"></i>
+              <p>Your photo stays in this browser. Nothing is uploaded or sent to a server.</p>
+            </div>
+            <div class="engine-status" id="engineStatus" data-state="loading">
+              <span class="status-dot"></span>
+              <span id="engineStatusText">Loading the on-device model…</span>
+            </div>
+          </aside>
+        </div>
+
+        <div class="manual-shape" id="manualShape" hidden>
+          <div class="wizard-head small">
+            <div class="eyebrow"><span class="dot"></span> Manual fallback</div>
+            <h2 class="wizard-title h2" tabindex="-1">Choose the shape closest to yours.</h2>
+            <p class="wizard-sub">This is only used for hair, brow, beard and glasses advice. A scan is more precise.</p>
+          </div>
+          <div class="choice-grid three" id="shapeChoices" role="radiogroup" aria-label="Face shape"></div>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="wizard-step" data-step="4" aria-labelledby="step4Title" hidden>
+        <div class="wizard-head">
+          <div class="eyebrow"><span class="dot"></span> Step four</div>
+          <h1 class="wizard-title" id="step4Title" tabindex="-1">Your first plan is ready.</h1>
+          <p class="wizard-sub">Built from your numbers, your habits and your scan. It updates automatically when any of those change.</p>
+        </div>
+
+        <div class="summary-hero panel">
+          <div class="summary-hero-main">
+            <div class="preview-kicker">Daily calories</div>
+            <div class="summary-calories"><span id="planCalories">—</span><small>kcal</small></div>
+            <p class="tiny" id="planGoalNote"></p>
+          </div>
+          <div class="summary-macros">
+            <div><span id="planProtein">—</span><small>protein</small></div>
+            <div><span id="planCarbs">—</span><small>carbs</small></div>
+            <div><span id="planFat">—</span><small>fat</small></div>
+            <div><span id="planWater">—</span><small>water ml</small></div>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="panel panel-pad">
+            <div class="preview-kicker">Training split</div>
+            <h3 class="summary-title" id="planSplit">—</h3>
+            <p class="tiny" id="planTrainingNote"></p>
+          </div>
+          <div class="panel panel-pad">
+            <div class="preview-kicker">Sleep &amp; recovery</div>
+            <h3 class="summary-title" id="planSleep">—</h3>
+            <p class="tiny" id="planSleepNote"></p>
+          </div>
+        </div>
+
+        <div class="panel panel-pad summary-priorities">
+          <div class="panel-head">
+            <div>
+              <div class="preview-kicker">First 5 moves</div>
+              <h3 class="summary-title">Your top Softmaxxing priorities</h3>
+            </div>
+            <span class="badge badge-slate">Deterministic</span>
+          </div>
+          <ol id="planPriorities"></ol>
+        </div>
+
+        <p class="tiny summary-footnote">Saved to this browser. You can edit every number later in Health, and your protocol will update.</p>
+        <p class="field-error" id="finishStatus" role="alert"></p>
+      </section>
+
+      <div class="wizard-actions">
+        <button type="button" class="btn btn-outline" id="backBtn" hidden>
+          <i data-lucide="arrow-left"></i> Back
+        </button>
+        <span class="wizard-actions-note" id="actionNote">All fields are required.</span>
+        <button type="button" class="btn btn-primary" id="continueBtn">Continue <i data-lucide="arrow-right"></i></button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/storage.js"></script>
+  <script src="js/personalize.js"></script>
+  <script src="js/face-engine.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var $$ = function (selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); };
+    var STEP_NAMES = { 1: 'Basics', 2: 'Skin & lifestyle', 3: 'Face scan', 4: 'Your plan' };
+    var GENDERS = ['male', 'female', 'other'];
+    var GOALS = Object.keys(AppStore.GOALS || {});
+    var SKIN = ['oily', 'dry', 'combination', 'sensitive'];
+    var CONCERNS = AppStore.SKIN_CONCERNS.slice();
+    var DIETS = AppStore.DIET_PREFERENCES.slice();
+    var WATERS = AppStore.WATER_HABITS.slice();
+    var FREQUENCIES = AppStore.WORKOUT_FREQUENCIES.slice();
+    var EXPERIENCES = AppStore.EXPERIENCES.slice();
+    var draftTimer = null;
+    var state = {
+      step: 1,
+      data: defaultData(),
+      scan: null,
+      scanSaved: false,
+      shape: null,
+      shapeMode: 'auto',
+      scanSkipped: false,
+      scanMode: 'upload',
+      image: null,
+      analysis: null,
+      sourceKind: 'upload',
+      busy: false,
+      finishing: false,
+      cameraOn: false,
+      stream: null,
+      liveTimer: null,
+      lastBrightnessAt: 0,
+      brightness: null
+    };
+
+    function defaultData() {
+      return {
+        gender: '',
+        age: '',
+        heightCm: '',
+        weightKg: '',
+        goal: '',
+        activity: 'moderate',
+        skinType: 'combination',
+        skinConcerns: ['none'],
+        sleepHours: 7.5,
+        sleepQuality: 3,
+        waterHabit: '1-2',
+        workoutFrequency: '3-4',
+        dietPreference: ['none'],
+        experience: 'beginner'
+      };
+    }
+
+    function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+    function isNum(value) { return value !== '' && value !== null && value !== undefined && isFinite(Number(value)); }
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function cleanArray(value, allowed, fallback) {
+      if (!Array.isArray(value)) return fallback.slice();
+      var out = value.filter(function (item) { return allowed.indexOf(item) !== -1; });
+      return out.length ? out : fallback.slice();
+    }
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        try { window.lucide.createIcons(); } catch (e) { /* icons are decorative */ }
+      }
+    }
+
+    /* ---------- draft ---------- */
+    function loadDraft() {
+      if (!window.AppStore) return;
+      var draft = AppStore.readOnboardingDraft();
+      if (!draft || typeof draft !== 'object') return;
+      var base = defaultData();
+      if (draft.data && typeof draft.data === 'object') {
+        Object.keys(base).forEach(function (key) {
+          if (draft.data[key] !== undefined && draft.data[key] !== null) base[key] = draft.data[key];
+        });
+      }
+      base.gender = GENDERS.indexOf(base.gender) !== -1 ? base.gender : '';
+      base.goal = GOALS.indexOf(base.goal) !== -1 ? base.goal : '';
+      base.skinType = SKIN.indexOf(base.skinType) !== -1 ? base.skinType : 'combination';
+      base.activity = ['sedentary', 'light', 'moderate', 'active', 'athlete'].indexOf(base.activity) !== -1 ? base.activity : 'moderate';
+      base.skinConcerns = cleanArray(base.skinConcerns, CONCERNS, ['none']);
+      base.dietPreference = cleanArray(base.dietPreference, DIETS, ['none']);
+      base.waterHabit = WATERS.indexOf(base.waterHabit) !== -1 ? base.waterHabit : '1-2';
+      base.workoutFrequency = FREQUENCIES.indexOf(base.workoutFrequency) !== -1 ? base.workoutFrequency : '3-4';
+      base.experience = EXPERIENCES.indexOf(base.experience) !== -1 ? base.experience : 'beginner';
+      base.sleepHours = clamp(isNum(base.sleepHours) ? Number(base.sleepHours) : 7.5, 4, 12);
+      base.sleepQuality = clamp(Math.round(isNum(base.sleepQuality) ? Number(base.sleepQuality) : 3), 0, 5);
+      state.data = base;
+      state.step = clamp(parseInt(draft.step, 10) || 1, 1, 4);
+      state.scan = draft.scan && typeof draft.scan === 'object' ? draft.scan : null;
+      state.scanSaved = !!draft.scanSaved;
+      state.shape = typeof draft.shape === 'string' ? draft.shape : null;
+      state.shapeMode = draft.shapeMode === 'manual' ? 'manual' : 'auto';
+      state.scanSkipped = !!draft.scanSkipped;
+      if (state.scan && !state.shape) state.shape = state.scan.faceShape || null;
+    }
+
+    function flushDraft() {
+      if (!window.AppStore || state.finished) return;
+      AppStore.saveOnboardingDraft({
+        step: state.step,
+        data: state.data,
+        scan: state.scan,
+        scanSaved: state.scanSaved,
+        shape: state.shape,
+        shapeMode: state.shapeMode,
+        scanSkipped: state.scanSkipped
+      });
+    }
+    function saveDraft(immediate) {
+      if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
+      if (immediate) { flushDraft(); return; }
+      draftTimer = setTimeout(flushDraft, 180);
+    }
+
+    /* ---------- rendering ---------- */
+    function boot() {
+      if (!window.AppStore) {
+        $('wizard').innerHTML = '<div class="panel panel-pad"><h2>Storage unavailable</h2><p>This browser blocked local storage. Open the app in a normal window with cookies enabled.</p></div>';
+        return;
+      }
+      if (!AppStore.needsOnboarding()) {
+        location.replace('./index.html');
+        return;
+      }
+      loadDraft();
+      bindEvents();
+      paintInputs();
+      paintSelections();
+      buildShapeChoices();
+      renderPreview();
+      renderConversions();
+      showStep(state.step, true);
+      if (state.scan) renderScanResult();
+      if (state.step === 4) renderPlan();
+      if (state.shapeMode === 'manual' && state.shape) $('manualShape').hidden = false;
+      initEngine();
+      refreshIcons();
+    }
+
+    function paintInputs() {
+      $('age').value = state.data.age === '' || state.data.age == null ? '' : state.data.age;
+      $('height').value = state.data.heightCm === '' || state.data.heightCm == null ? '' : state.data.heightCm;
+      $('weight').value = state.data.weightKg === '' || state.data.weightKg == null ? '' : state.data.weightKg;
+      $('activity').value = state.data.activity;
+      $('sleepHours').value = state.data.sleepHours;
+      $('sleepHoursValue').textContent = Number(state.data.sleepHours).toFixed(1) + ' h';
+      paintRange($('sleepHours'));
+      paintStars(state.data.sleepQuality);
+    }
+
+    function paintSelections() {
+      paintChoices('genderChoices', state.data.gender);
+      paintChoices('goalChoices', state.data.goal);
+      paintChoices('skinTypeChoices', state.data.skinType);
+      paintChoices('waterChoices', state.data.waterHabit);
+      paintChoices('workoutChoices', state.data.workoutFrequency);
+      paintChoices('experienceControl', state.data.experience);
+      paintChips('concernChips', state.data.skinConcerns, 'concern');
+      paintChips('dietChips', state.data.dietPreference, 'diet');
+    }
+
+    function paintChoices(containerId, value) {
+      var container = $(containerId);
+      if (!container) return;
+      $$('[data-value]', container).forEach(function (card) {
+        var on = String(value) === card.getAttribute('data-value');
+        card.classList.toggle('is-selected', on);
+        card.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+    }
+
+    function paintChips(containerId, values, attr) {
+      var container = $(containerId);
+      if (!container) return;
+      var list = Array.isArray(values) ? values : ['none'];
+      $$(attr === 'concern' ? '[data-concern]' : '[data-diet]', container).forEach(function (chip) {
+        var key = chip.getAttribute(attr === 'concern' ? 'data-concern' : 'data-diet');
+        var on = list.indexOf(key) !== -1;
+        chip.classList.toggle('is-selected', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function paintStars(quality) {
+      var q = clamp(Math.round(Number(quality) || 0), 0, 5);
+      $$('.star-btn', $('sleepStars')).forEach(function (btn) {
+        var n = Number(btn.getAttribute('data-star'));
+        var on = n <= q;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', n === q ? 'true' : 'false');
+      });
+      $('sleepQualityValue').textContent = q ? q + ' / 5' : 'Not rated';
+    }
+
+    function paintRange(el) {
+      if (!el) return;
+      var min = Number(el.min) || 0;
+      var max = Number(el.max) || 100;
+      var val = Number(el.value) || min;
+      var pct = max === min ? 0 : ((val - min) / (max - min)) * 100;
+      el.style.setProperty('--range-pct', pct + '%');
+    }
+
+    function buildShapeChoices() {
+      var wrap = $('shapeChoices');
+      if (!wrap || !window.Personalize) return;
+      wrap.innerHTML = Object.keys(Personalize.SHAPES).map(function (name) {
+        var info = Personalize.SHAPES[name];
+        return '<button type="button" class="choice-card" data-value="' + escapeHtml(name) + '" role="radio" aria-checked="false">' +
+          '<span class="choice-check"><i data-lucide="check"></i></span>' +
+          '<span class="choice-title">' + escapeHtml(name) + '</span>' +
+          '<span class="choice-desc">' + escapeHtml(info.tagline) + '. ' + escapeHtml(info.hallmark) + '</span>' +
+          '</button>';
+      }).join('');
+      if (state.shape) paintChoices('shapeChoices', state.shape);
+      refreshIcons();
+    }
+
+    function showStep(step, initial) {
+      state.step = clamp(step, 1, 4);
+      if (state.step !== 3) { stopCamera(); hideScanResult(true); }
+      $$('.wizard-step').forEach(function (section) {
+        var on = Number(section.getAttribute('data-step')) === state.step;
+        section.hidden = !on;
+        section.classList.toggle('is-active', on);
+      });
+      var pct = state.step * 25;
+      $('stepProgress').style.width = pct + '%';
+      $('stepProgressTrack').setAttribute('aria-valuenow', String(state.step));
+      $('stepNow').textContent = state.step;
+      $('stepName').textContent = STEP_NAMES[state.step] || '';
+      $('backBtn').hidden = state.step === 1;
+      $('skipBtn').hidden = state.step === 1;
+      $('continueBtn').innerHTML = state.step === 4
+        ? 'Start Acendmax <i data-lucide="arrow-right"></i>'
+        : 'Continue <i data-lucide="arrow-right"></i>';
+      $('actionNote').textContent = state.step === 1
+        ? 'All fields are required.'
+        : state.step === 2
+          ? 'Defaults are fine; you can refine these later.'
+          : state.step === 3
+            ? 'Optional. Skip for a manual shape.'
+            : 'Everything stays on this device.';
+      if (state.step === 4) renderPlan();
+      refreshIcons();
+      if (!initial) {
+        var title = $$('.wizard-step').filter(function (s) { return !s.hidden; })[0];
+        var focusTarget = title && title.querySelector('.wizard-title');
+        if (focusTarget) focusTarget.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      saveDraft();
+    }
+
+    function renderConversions() {
+      var height = Number(state.data.heightCm);
+      var weight = Number(state.data.weightKg);
+      if (isNum(state.data.heightCm) && height >= 130 && height <= 220) {
+        var totalInches = height / 2.54;
+        var feet = Math.floor(totalInches / 12);
+        var inches = Math.round(totalInches - feet * 12);
+        if (inches === 12) { feet += 1; inches = 0; }
+        $('heightConvert').textContent = feet + ' ft ' + inches + ' in';
+      } else {
+        $('heightConvert').textContent = '—';
+      }
+      if (isNum(state.data.weightKg) && weight >= 30 && weight <= 200) {
+        $('weightConvert').textContent = (weight * 2.20462).toFixed(1) + ' lb';
+      } else {
+        $('weightConvert').textContent = '—';
+      }
+    }
+
+    function renderPreview() {
+      var data = state.data;
+      var ready = data.gender && isNum(data.age) && Number(data.age) >= 13 && Number(data.age) <= 80 &&
+        isNum(data.heightCm) && Number(data.heightCm) >= 130 && Number(data.heightCm) <= 220 &&
+        isNum(data.weightKg) && Number(data.weightKg) >= 30 && Number(data.weightKg) <= 200 &&
+        data.goal && data.activity;
+      if (!ready) {
+        $('previewCalories').textContent = '—';
+        $('previewProtein').textContent = '—';
+        $('previewWater').textContent = '—';
+        $('previewGoalNote').textContent = 'Fill in your basics to see your targets update in real time.';
+        return;
+      }
+      var profile = {
+        gender: data.gender,
+        age: Number(data.age),
+        heightCm: Number(data.heightCm),
+        weightKg: Number(data.weightKg),
+        activity: data.activity,
+        goal: data.goal
+      };
+      var goals = AppStore.computeTargets(profile);
+      $('previewCalories').textContent = goals.calorieTarget;
+      $('previewProtein').textContent = goals.protein;
+      $('previewWater').textContent = goals.waterMl;
+      var goalText = data.goal === 'leanbulk' ? 'a +10% surplus' : data.goal === 'aggressive' ? 'a −20% deficit' : 'maintenance calories';
+      $('previewGoalNote').textContent = 'At your activity level this is ' + goalText + '. Protein and water scale with your weight.';
+    }
+
+    /* ---------- validation ---------- */
+    function clearErrors() {
+      ['gender', 'age', 'height', 'weight', 'goal', 'activity'].forEach(function (key) {
+        var el = $('err-' + key);
+        if (el) el.textContent = '';
+      });
+      ['age', 'height', 'weight'].forEach(function (key) {
+        var input = $(key);
+        if (input) input.classList.remove('is-invalid');
+      });
+      ['genderChoices', 'goalChoices'].forEach(function (id) {
+        var group = $(id);
+        if (group) group.classList.remove('has-error');
+      });
+    }
+    function setError(key, message) {
+      var el = $('err-' + key);
+      if (el) el.textContent = message;
+      var input = $(key);
+      if (input && input.classList) input.classList.add('is-invalid');
+      if (key === 'gender' || key === 'goal') {
+        var group = $(key + 'Choices');
+        if (group) group.classList.add('has-error');
+      }
+    }
+    function validateStep1() {
+      clearErrors();
+      var errors = [];
+      var data = state.data;
+      if (GENDERS.indexOf(data.gender) === -1) { setError('gender', 'Choose one to set the BMR equation.'); errors.push('gender'); }
+      if (!isNum(data.age) || Number(data.age) < 13 || Number(data.age) > 80) { setError('age', 'Enter an age between 13 and 80.'); errors.push('age'); }
+      if (!isNum(data.heightCm) || Number(data.heightCm) < 130 || Number(data.heightCm) > 220) { setError('height', 'Enter a height between 130 and 220 cm.'); errors.push('height'); }
+      if (!isNum(data.weightKg) || Number(data.weightKg) < 30 || Number(data.weightKg) > 200) { setError('weight', 'Enter a weight between 30 and 200 kg.'); errors.push('weight'); }
+      if (GOALS.indexOf(data.goal) === -1) { setError('goal', 'Choose the goal you want to train toward.'); errors.push('goal'); }
+      if (!data.activity) { setError('activity', 'Choose your usual activity level.'); errors.push('activity'); }
+      if (errors.length) {
+        var first = errors[0];
+        var target = $(first) || $$('[data-value]', $('genderChoices'))[0];
+        if (target && target.focus) target.focus();
+        return false;
+      }
+      return true;
+    }
+
+    /* ---------- events ---------- */
+    function bindEvents() {
+      bindChoiceGroup('genderChoices', 'gender');
+      bindChoiceGroup('goalChoices', 'goal');
+      bindChoiceGroup('skinTypeChoices', 'skinType');
+      bindChoiceGroup('waterChoices', 'waterHabit');
+      bindChoiceGroup('workoutChoices', 'workoutFrequency');
+      bindChoiceGroup('experienceControl', 'experience');
+
+      $('concernChips').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-concern]');
+        if (!chip) return;
+        toggleChip('skinConcerns', chip.getAttribute('data-concern'));
+        paintChips('concernChips', state.data.skinConcerns, 'concern');
+        saveDraft();
+      });
+      $('dietChips').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-diet]');
+        if (!chip) return;
+        toggleChip('dietPreference', chip.getAttribute('data-diet'));
+        paintChips('dietChips', state.data.dietPreference, 'diet');
+        saveDraft();
+      });
+
+      $('sleepStars').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-star]');
+        if (!btn) return;
+        var next = Number(btn.getAttribute('data-star'));
+        state.data.sleepQuality = state.data.sleepQuality === next ? 0 : next;
+        paintStars(state.data.sleepQuality);
+        saveDraft();
+      });
+
+      $('sleepHours').addEventListener('input', function () {
+        state.data.sleepHours = Number($('sleepHours').value);
+        $('sleepHoursValue').textContent = state.data.sleepHours.toFixed(1) + ' h';
+        paintRange($('sleepHours'));
+        saveDraft();
+      });
+
+      [['age', 'age'], ['height', 'heightCm'], ['weight', 'weightKg']].forEach(function (pair) {
+        $(pair[0]).addEventListener('input', function () {
+          state.data[pair[1]] = $(pair[0]).value;
+          renderConversions();
+          renderPreview();
+          saveDraft();
+        });
+      });
+      $('activity').addEventListener('change', function () {
+        state.data.activity = $('activity').value;
+        renderPreview();
+        saveDraft();
+      });
+
+      $('backBtn').addEventListener('click', function () {
+        if (state.step > 1) showStep(state.step - 1);
+      });
+      $('continueBtn').addEventListener('click', goNext);
+      $('skipBtn').addEventListener('click', skipStep);
+
+      $('scanModeSwitch').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-scan-mode]');
+        if (!btn) return;
+        setScanMode(btn.getAttribute('data-scan-mode'));
+      });
+      $('scanDropzone').addEventListener('click', function () { $('scanFile').click(); });
+      $('scanDropzone').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('scanFile').click(); }
+      });
+      ['dragenter', 'dragover'].forEach(function (type) {
+        $('scanDropzone').addEventListener(type, function (e) { e.preventDefault(); $('scanDropzone').classList.add('is-drag'); });
+      });
+      ['dragleave', 'drop'].forEach(function (type) {
+        $('scanDropzone').addEventListener(type, function (e) { e.preventDefault(); $('scanDropzone').classList.remove('is-drag'); });
+      });
+      $('scanDropzone').addEventListener('drop', function (e) {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+      $('scanFile').addEventListener('change', function () {
+        if ($('scanFile').files && $('scanFile').files[0]) handleFile($('scanFile').files[0]);
+      });
+      $('analyzeScanBtn').addEventListener('click', function () {
+        if (state.image) runAnalysis(state.image, state.sourceKind);
+      });
+      $('cameraStartBtn').addEventListener('click', startCamera);
+      $('cameraStopBtn').addEventListener('click', stopCamera);
+      $('captureScanBtn').addEventListener('click', captureCamera);
+      $('retryScanBtn').addEventListener('click', retryScan);
+      $('useScanBtn').addEventListener('click', useScan);
+      $('retakeBtn').addEventListener('click', retakeScan);
+      $('skipScanBtn').addEventListener('click', skipToManualShape);
+      $('scanResultSkip').addEventListener('click', skipToManualShape);
+      $('scanResultClose').addEventListener('click', function () { hideScanResult(); });
+      $('scanResult').addEventListener('click', function (e) {
+        if (e.target === this) hideScanResult();
+      });
+      $('scanResult').addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var focusable = this.querySelectorAll('button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (!focusable.length) return;
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+      $('shapeChoices').addEventListener('click', function (e) {
+        var card = e.target.closest('[data-value]');
+        if (!card) return;
+        state.shape = card.getAttribute('data-value');
+        state.shapeMode = 'manual';
+        state.scanSkipped = true;
+        state.scan = null;
+        state.scanSaved = false;
+        hideScanResult(true);
+        paintChoices('shapeChoices', state.shape);
+        saveDraft(true);
+      });
+      $('wizard').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'range') {
+          e.preventDefault();
+          goNext();
+        }
+      });
+      window.addEventListener('pagehide', flushDraft);
+      window.addEventListener('beforeunload', flushDraft);
+    }
+
+    function bindChoiceGroup(containerId, field) {
+      var container = $(containerId);
+      if (!container) return;
+      container.addEventListener('click', function (e) {
+        var card = e.target.closest('[data-value]');
+        if (!card) return;
+        state.data[field] = card.getAttribute('data-value');
+        paintChoices(containerId, state.data[field]);
+        renderPreview();
+        if (field === 'gender' || field === 'goal') {
+          var err = $('err-' + field);
+          if (err) err.textContent = '';
+          container.classList.remove('has-error');
+        }
+        saveDraft();
+      });
+    }
+
+    function toggleChip(field, key) {
+      var list = Array.isArray(state.data[field]) ? state.data[field].slice() : ['none'];
+      if (key === 'none') {
+        state.data[field] = ['none'];
+        return;
+      }
+      list = list.filter(function (item) { return item !== 'none'; });
+      var index = list.indexOf(key);
+      if (index !== -1) list.splice(index, 1);
+      else list.push(key);
+      state.data[field] = list.length ? list : ['none'];
+    }
+
+    function goNext() {
+      flushDraft();
+      if (state.step === 1 && !validateStep1()) return;
+      if (state.step === 4) { finish(); return; }
+      if (state.step === 3 && state.scan && !state.scanSaved) useScan();
+      showStep(state.step + 1);
+    }
+
+    function skipStep() {
+      flushDraft();
+      if (state.step === 4) { finish(); return; }
+      if (state.step === 3) { openManualShape(); return; }
+      showStep(state.step + 1);
+    }
+
+    /* ---------- scan ---------- */
+    function setEngineStatus(text, tone) {
+      var el = $('engineStatus');
+      if (!el) return;
+      el.setAttribute('data-state', tone || 'loading');
+      $('engineStatusText').textContent = text;
+    }
+
+    function initEngine() {
+      if (!window.FaceEngine) {
+        setEngineStatus('The face engine could not load. You can still choose a shape manually.', 'error');
+        return;
+      }
+      setEngineStatus('Loading the on-device model…', 'loading');
+      FaceEngine.init(function (status) {
+        if (status && status.message) setEngineStatus(status.message, 'loading');
+      }).then(function () {
+        setEngineStatus('Model ready. Nothing leaves this browser.', 'ready');
+      }).catch(function (err) {
+        setEngineStatus((err && err.message) || 'The face model could not load. Use the manual shape picker instead.', 'error');
+      });
+    }
+
+    function setScanMode(mode) {
+      state.scanMode = mode === 'camera' ? 'camera' : 'upload';
+      $$('[data-scan-mode]', $('scanModeSwitch')).forEach(function (btn) {
+        var on = btn.getAttribute('data-scan-mode') === state.scanMode;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $('uploadPanel').hidden = state.scanMode !== 'upload';
+      $('cameraPanel').hidden = state.scanMode !== 'camera';
+      if (state.scanMode !== 'camera') stopCamera();
+      if (state.scanMode === 'camera') {
+        $('liveHint').textContent = state.cameraOn ? $('liveHint').textContent : 'Press start, then center your face in the oval.';
+      }
+      $('scanError').textContent = '';
+    }
+
+    function handleFile(file) {
+      $('scanError').textContent = '';
+      if (!window.FaceEngine) {
+        $('scanError').textContent = 'The face engine could not load. Use the manual shape picker instead.';
+        return;
+      }
+      if (!file) return;
+      if (!/^image\//.test(file.type)) {
+        $('scanError').textContent = 'That file is not an image. Use a JPG, PNG or WebP.';
+        return;
+      }
+      FaceEngine.loadImageFile(file).then(function (img) {
+        state.image = img;
+        state.analysis = null;
+        state.scan = null;
+        state.scanSaved = false;
+        state.sourceKind = 'upload';
+        FaceEngine.drawPreview($('scanPreview'), img);
+        $('scanPreviewWrap').hidden = false;
+        $('analyzeScanBtn').disabled = false;
+        hideScanResult(true);
+        $('qualityFail').hidden = true;
+        $('manualShape').hidden = true;
+        state.scanSkipped = false;
+        $('scanPreviewBadge').textContent = 'Photo ready';
+        saveDraft(true);
+      }).catch(function (err) {
+        $('scanError').textContent = (err && err.message) || 'That image could not be read. Try a different JPG or PNG.';
+      });
+    }
+
+    async function runAnalysis(source, sourceKind) {
+      if (state.busy || !source) return;
+      if (!window.FaceEngine) {
+        $('scanError').textContent = 'The face engine could not load. Use the manual shape picker instead.';
+        return;
+      }
+      state.busy = true;
+      setBusy(true);
+      // A new analysis must not inherit a previously accepted scan if it fails.
+      state.scan = null;
+      state.scanSaved = false;
+      state.analysis = null;
+      if (state.shapeMode !== 'manual') state.shape = null;
+      $('scanError').textContent = '';
+      $('qualityFail').hidden = true;
+      hideScanResult(true);
+      $('scanLoading').hidden = false;
+      $('manualShape').hidden = true;
+      try {
+        var result = await FaceEngine.analyze(source, {
+          source: sourceKind,
+          onStatus: function (status) {
+            if (status && status.message) setEngineStatus(status.message, 'loading');
+          }
+        });
+        if (!result || !result.ok) {
+          var failure = (result && result.message) || 'The scan failed. Try a clearer, front-facing photo.';
+          $('scanError').textContent = failure;
+          showQualityFail([failure]);
+          return;
+        }
+        if (result.quality && result.quality.warnings && result.quality.warnings.length) {
+          showQualityFail(result.quality.warnings);
+          return;
+        }
+        acceptScan(result, source, sourceKind);
+        setEngineStatus('Scan complete. Nothing left this browser.', 'ready');
+      } catch (err) {
+        var message = (err && err.message) || 'The scan failed. Please try again.';
+        $('scanError').textContent = message;
+        showQualityFail([message]);
+      } finally {
+        state.busy = false;
+        setBusy(false);
+        $('scanLoading').hidden = true;
+      }
+    }
+
+    function setBusy(busy) {
+      $('analyzeScanBtn').disabled = busy || !state.image;
+      $('captureScanBtn').disabled = busy || !allChecksPass();
+      $('cameraStartBtn').disabled = busy || state.cameraOn;
+      $('cameraStopBtn').disabled = busy;
+    }
+
+    function allChecksPass() {
+      var checks = $$('.quality-chip', $('liveChecks'));
+      return checks.length === 4 && checks.every(function (chip) { return chip.classList.contains('is-ok'); });
+    }
+
+    function acceptScan(result, source, sourceKind) {
+      state.analysis = result;
+      state.image = source;
+      state.sourceKind = sourceKind;
+      state.scan = {
+        overall: result.metrics.overall,
+        symmetry: result.metrics.symmetry,
+        thirds: result.metrics.thirds,
+        eyes: result.metrics.eyes,
+        jaw: result.metrics.jaw,
+        faceShape: result.metrics.faceShape,
+        metrics: result.metrics,
+        quality: result.quality,
+        source: sourceKind,
+        ts: new Date().toISOString()
+      };
+      state.scanSaved = false;
+      state.shape = result.metrics.faceShape;
+      state.shapeMode = 'auto';
+      state.scanSkipped = false;
+      renderScanResult();
+      saveDraft(true);
+    }
+
+    var scanResultTimer = null;
+    function showScanResult() {
+      var el = $('scanResult');
+      if (!el) return;
+      if (scanResultTimer) { clearTimeout(scanResultTimer); scanResultTimer = null; }
+      el.hidden = false;
+      el.classList.remove('is-closing');
+      document.documentElement.style.overflow = 'hidden';
+      var close = $('scanResultClose');
+      if (close) window.setTimeout(function () { close.focus({ preventScroll: true }); }, 80);
+    }
+    function hideScanResult(immediate) {
+      var el = $('scanResult');
+      if (!el || el.hidden) return;
+      if (scanResultTimer) { clearTimeout(scanResultTimer); scanResultTimer = null; }
+      document.documentElement.style.overflow = '';
+      if (immediate) {
+        el.hidden = true;
+        el.classList.remove('is-closing');
+        return;
+      }
+      el.classList.add('is-closing');
+      scanResultTimer = window.setTimeout(function () {
+        el.hidden = true;
+        el.classList.remove('is-closing');
+        scanResultTimer = null;
+      }, 320);
+    }
+
+    function renderScanResult() {
+      var scan = state.scan;
+      if (!scan || !scan.metrics) { hideScanResult(true); return; }
+      $('qualityFail').hidden = true;
+      showScanResult();
+      var score = Number(scan.overall);
+      $('scanScore').textContent = isFinite(score) ? score.toFixed(1) : '—';
+      $('scanRing').style.setProperty('--pct', isFinite(score) ? clamp(score * 10, 0, 100) : 0);
+      $('scanTier').textContent = scan.metrics.tier || '—';
+      $('scanShapeBadge').textContent = (scan.faceShape || scan.metrics.faceShape || '—') + ' face';
+      $('scanQualityText').textContent = scan.quality
+        ? 'Scan quality ' + scan.quality.score + '% · shape confidence ' + (scan.metrics.shapeConfidence || '—') + '%'
+        : 'On-device analysis';
+      var highlights = window.Personalize ? Personalize.scanHighlights(scan) : { strengths: [], improvements: [] };
+      $('scanStrengths').innerHTML = highlights.strengths.length
+        ? highlights.strengths.map(function (item) { return '<li><b>' + escapeHtml(item.text) + '</b></li>'; }).join('')
+        : '<li><b>Baseline captured</b></li>';
+      $('scanImprovements').innerHTML = highlights.improvements.length
+        ? highlights.improvements.map(function (item) {
+          return '<li><b>' + escapeHtml(item.label) + '</b> <span>' + escapeHtml(item.hint) + '</span></li>';
+        }).join('')
+        : '<li><b>Keep the routine consistent</b></li>';
+      $('useScanBtn').disabled = state.scanSaved;
+      $('useScanBtn').textContent = state.scanSaved ? 'Scan added' : 'Use this scan';
+      $('scanSaveStatus').textContent = state.scanSaved
+        ? 'Saved to this browser. Your plan will use this shape and these metrics.'
+        : 'Not added yet. Use this scan to attach it to your profile, or continue and add it on the last step.';
+      refreshIcons();
+    }
+
+    function showQualityFail(reasons) {
+      hideScanResult(true);
+      $('qualityFail').hidden = false;
+      $('qualityFailList').innerHTML = reasons.map(function (reason) {
+        return '<li>' + escapeHtml(reason) + '</li>';
+      }).join('');
+      $('qualityFail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function useScan() {
+      if (!state.scan) return false;
+      if (state.scanSaved) return true;
+      var thumb = null;
+      try {
+        if (window.FaceEngine && FaceEngine.createThumbnail) {
+          thumb = FaceEngine.createThumbnail(state.image, state.analysis || { metrics: state.scan.metrics }, 320);
+        }
+      } catch (e) { /* thumbnail is optional */ }
+      var payload = Object.assign({}, state.scan, { thumb: thumb });
+      var result = AppStore.saveScan(payload);
+      if (!result || !result.ok) {
+        $('scanSaveStatus').textContent = (result && result.error) || 'The scan could not be saved. Your draft is still here.';
+        return false;
+      }
+      state.scanSaved = true;
+      state.shape = result.scan && result.scan.faceShape ? result.scan.faceShape : state.shape;
+      state.shapeMode = 'auto';
+      renderScanResult();
+      saveDraft(true);
+      hideScanResult();
+      return true;
+    }
+
+    function retryScan() {
+      $('qualityFail').hidden = true;
+      $('scanError').textContent = '';
+      if (state.scanMode === 'camera' && state.cameraOn) {
+        $('liveHint').textContent = 'Hold still in the oval and capture again.';
+      } else {
+        setScanMode('upload');
+      }
+    }
+
+    function retakeScan() {
+      state.scan = null;
+      state.scanSaved = false;
+      state.analysis = null;
+      state.image = null;
+      state.shape = null;
+      state.shapeMode = 'auto';
+      state.scanSkipped = false;
+      hideScanResult(true);
+      $('qualityFail').hidden = true;
+      $('manualShape').hidden = true;
+      $('scanPreviewWrap').hidden = true;
+      $('analyzeScanBtn').disabled = true;
+      $('scanFile').value = '';
+      $('scanError').textContent = '';
+      saveDraft(true);
+      setScanMode(state.scanMode);
+    }
+
+    function skipToManualShape() {
+      state.scan = null;
+      state.scanSaved = false;
+      state.analysis = null;
+      state.shape = null;
+      state.shapeMode = 'auto';
+      hideScanResult(true);
+      openManualShape();
+    }
+
+    function openManualShape() {
+      state.scanSkipped = true;
+      $('manualShape').hidden = false;
+      paintChoices('shapeChoices', state.shape || '');
+      saveDraft(true);
+      $('manualShape').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var first = $('shapeChoices').querySelector('[data-value]');
+      if (first) first.focus({ preventScroll: true });
+    }
+
+    /* ---------- camera ---------- */
+    async function startCamera() {
+      $('scanError').textContent = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $('scanError').textContent = 'This browser does not expose a camera. Upload a photo instead.';
+        return;
+      }
+      if (state.cameraOn) return;
+      try {
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 960 }, height: { ideal: 720 } },
+          audio: false
+        });
+        var video = $('onboardingVideo');
+        video.srcObject = state.stream;
+        await video.play();
+        state.cameraOn = true;
+        $('cameraStartBtn').hidden = true;
+        $('cameraStopBtn').hidden = false;
+        $('liveHint').textContent = 'Center your face in the oval. Keep your eyes level.';
+        resetLiveChecks();
+        liveLoop();
+      } catch (err) {
+        var message = 'The camera could not start.';
+        if (err && err.name === 'NotAllowedError') message = 'Camera permission was denied. Allow it in the browser, or upload a photo.';
+        else if (err && err.name === 'NotFoundError') message = 'No camera was found. Upload a photo instead.';
+        else if (err && err.message) message = err.message;
+        $('scanError').textContent = message;
+      }
+    }
+
+    function stopCamera() {
+      if (state.liveTimer) { clearTimeout(state.liveTimer); state.liveTimer = null; }
+      if (state.stream) {
+        state.stream.getTracks().forEach(function (track) { try { track.stop(); } catch (e) { /* already stopped */ } });
+        state.stream = null;
+      }
+      var video = $('onboardingVideo');
+      if (video) video.srcObject = null;
+      state.cameraOn = false;
+      state.brightness = null;
+      var start = $('cameraStartBtn');
+      var stop = $('cameraStopBtn');
+      if (start) start.hidden = false;
+      if (stop) stop.hidden = true;
+      if ($('captureScanBtn')) $('captureScanBtn').disabled = true;
+      resetLiveChecks();
+    }
+
+    async function liveLoop() {
+      if (!state.cameraOn) return;
+      var video = $('onboardingVideo');
+      if (!window.FaceEngine) {
+        $('liveHint').textContent = 'The face engine could not load. Use the manual shape picker instead.';
+        return;
+      }
+      if (video && video.readyState >= 2 && video.videoWidth) {
+        try {
+          var detection = await FaceEngine.detectVideo(video);
+          if (!state.cameraOn) return;
+          var landmarks = detection && detection.landmarks;
+          if (!landmarks) {
+            FaceEngine.drawVideoMesh($('onboardingMesh'), video, null);
+            setLiveCheck('face', false);
+            setLiveCheck('center', false);
+            setLiveCheck('light', false);
+            setLiveCheck('pose', false);
+            $('liveHint').textContent = 'No face detected — center your face in the oval.';
+            $('captureScanBtn').disabled = true;
+          } else {
+            FaceEngine.drawVideoMesh($('onboardingMesh'), video, landmarks);
+            updateLiveQuality(landmarks, video);
+          }
+        } catch (e) {
+          $('liveHint').textContent = 'The camera frame could not be read. Try stopping and starting again.';
+        }
+      }
+      if (state.cameraOn) state.liveTimer = setTimeout(liveLoop, 430);
+    }
+
+    function resetLiveChecks() {
+      $$('.quality-chip', $('liveChecks')).forEach(function (chip) {
+        chip.classList.remove('is-ok', 'is-bad');
+      });
+      $('liveHint').textContent = 'Press start, then center your face in the oval.';
+    }
+
+    function setLiveCheck(name, pass, label) {
+      var chip = $('liveChecks').querySelector('[data-check="' + name + '"]');
+      if (!chip) return;
+      chip.classList.toggle('is-ok', pass === true);
+      chip.classList.toggle('is-bad', pass === false);
+      if (label) chip.title = label;
+    }
+
+    function sampleBrightness(video, box) {
+      var now = Date.now();
+      if (now - state.lastBrightnessAt < 800 && state.brightness != null) return state.brightness;
+      state.lastBrightnessAt = now;
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 120;
+        canvas.height = 90;
+        var ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        var x = clamp(Math.round(box.minX * canvas.width), 0, canvas.width - 1);
+        var y = clamp(Math.round(box.minY * canvas.height), 0, canvas.height - 1);
+        var w = clamp(Math.round(box.width * canvas.width), 1, canvas.width - x);
+        var h = clamp(Math.round(box.height * canvas.height), 1, canvas.height - y);
+        var data = ctx.getImageData(x, y, w, h).data;
+        var sum = 0;
+        var count = 0;
+        for (var i = 0; i < data.length; i += 4 * 12) {
+          sum += (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722);
+          count++;
+        }
+        state.brightness = count ? sum / count : null;
+      } catch (e) {
+        state.brightness = null;
+      }
+      return state.brightness;
+    }
+
+    function updateLiveQuality(landmarks, video) {
+      var W = video.videoWidth;
+      var H = video.videoHeight;
+      var minX = 1, minY = 1, maxX = 0, maxY = 0;
+      for (var i = 0; i < landmarks.length; i++) {
+        var p = landmarks[i];
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      var box = { minX: minX, minY: minY, maxX: maxX, maxY: maxY, width: maxX - minX, height: maxY - minY };
+      var faceRatio = box.height;
+      var centerX = (box.minX + box.maxX) / 2;
+      var centerY = (box.minY + box.maxY) / 2;
+      var centered = Math.abs(centerX - 0.5) <= 0.12 && Math.abs(centerY - 0.5) <= 0.14 && faceRatio >= 0.28 && faceRatio <= 0.9;
+
+      var yaw = 0, roll = 0;
+      try {
+        var cheekMidX = (landmarks[234].x + landmarks[454].x) / 2;
+        var cheekW = Math.max(0.001, Math.abs(landmarks[234].x - landmarks[454].x));
+        yaw = Math.abs(landmarks[1].x - cheekMidX) / cheekW * 100;
+        roll = Math.abs(Math.atan2(
+          (landmarks[454].y - landmarks[234].y) * H,
+          (landmarks[454].x - landmarks[234].x) * W
+        ) * 180 / Math.PI);
+      } catch (e) { /* partial landmarks */ }
+      var front = yaw <= 7 && roll <= 5;
+      var brightness = sampleBrightness(video, box);
+      var lit = brightness != null && brightness >= 55 && brightness <= 218;
+
+      setLiveCheck('face', true);
+      setLiveCheck('center', centered, 'Face centered and close enough.');
+      setLiveCheck('light', lit, brightness == null ? 'Lighting could not be measured.' : 'Brightness ' + Math.round(brightness) + ' / 255.');
+      setLiveCheck('pose', front, 'Yaw ' + yaw.toFixed(1) + '% · roll ' + roll.toFixed(1) + '°.');
+      $('captureScanBtn').disabled = !(centered && lit && front) || state.busy;
+
+      if (!centered) $('liveHint').textContent = 'Center your face in the oval and move a little closer.';
+      else if (!lit) $('liveHint').textContent = 'Face a window or soft light; avoid a bright screen behind you.';
+      else if (!front) $('liveHint').textContent = 'Look straight at the camera and keep your head level.';
+      else $('liveHint').textContent = 'Looks good — hold still and capture.';
+    }
+
+    function captureCamera() {
+      var video = $('onboardingVideo');
+      if (!state.cameraOn || !video || !video.videoWidth) return;
+      if (!allChecksPass()) {
+        $('liveHint').textContent = 'Wait for all four checks to turn green, then capture.';
+        return;
+      }
+      var canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      state.image = canvas;
+      state.sourceKind = 'webcam';
+      runAnalysis(canvas, 'webcam');
+    }
+
+    /* ---------- plan + finish ---------- */
+    function planProfile() {
+      var data = state.data;
+      return {
+        gender: data.gender || 'other',
+        age: Number(data.age) || 25,
+        heightCm: Number(data.heightCm) || 170,
+        weightKg: Number(data.weightKg) || 70,
+        activity: data.activity || 'moderate',
+        goal: data.goal || 'maintain',
+        skinType: data.skinType || 'combination',
+        skinConcerns: Array.isArray(data.skinConcerns) ? data.skinConcerns : ['none'],
+        sleepHours: Number(data.sleepHours) || 7.5,
+        sleepQuality: Number(data.sleepQuality) || 0,
+        waterHabit: data.waterHabit || '1-2',
+        workoutFrequency: data.workoutFrequency || '3-4',
+        dietPreference: Array.isArray(data.dietPreference) ? data.dietPreference : ['none'],
+        experience: data.experience || 'beginner',
+        faceShape: state.shape || (state.scan && state.scan.faceShape) || null,
+        faceShapeMode: state.shapeMode
+      };
+    }
+
+    function renderPlan() {
+      if (!window.AppStore || !window.Personalize) return;
+      var profile = planProfile();
+      var goals = AppStore.computeTargets(profile);
+      var scan = state.scan || AppStore.latestScan();
+      if (!profile.faceShape && scan && scan.faceShape) profile.faceShape = scan.faceShape;
+      var plan = Personalize.buildPlan(profile, goals, scan);
+      $('planCalories').textContent = goals.calorieTarget;
+      $('planProtein').textContent = goals.protein;
+      $('planCarbs').textContent = goals.carbs;
+      $('planFat').textContent = goals.fat;
+      $('planWater').textContent = goals.waterMl;
+      $('planGoalNote').textContent = plan.goalLabel + ' · ' + plan.experienceLabel + ' · ' + plan.workoutLabel + ' per week' +
+        (plan.score != null ? ' · face score ' + plan.score.toFixed(1) : '');
+      $('planSplit').textContent = plan.training.split;
+      $('planTrainingNote').textContent = plan.training.focus + ' ' + plan.training.cardio;
+      $('planSleep').textContent = plan.sleepTarget + ' h target';
+      $('planSleepNote').textContent = 'Currently ' + plan.sleepHours.toFixed(1) + ' h · quality ' + (Number(state.data.sleepQuality) || 0) + '/5 · ' +
+        plan.waterTarget + ' ml water (' + plan.waterLabel + ' reported).';
+      $('planPriorities').innerHTML = plan.priorities.map(function (item) {
+        return '<li><div><b>' + escapeHtml(item.title) + '</b><p>' + escapeHtml(item.why) + '</p></div><span class="badge badge-slate">' + escapeHtml(item.difficulty) + '</span></li>';
+      }).join('');
+      refreshIcons();
+    }
+
+    function finish() {
+      if (state.finishing) return;
+      if (!validateStep1()) { showStep(1); return; }
+      state.finishing = true;
+      $('finishStatus').textContent = '';
+      $('continueBtn').disabled = true;
+      var data = state.data;
+      var profile = {
+        gender: data.gender,
+        age: Number(data.age),
+        heightCm: Number(data.heightCm),
+        weightKg: Number(data.weightKg),
+        activity: data.activity,
+        goal: data.goal,
+        skinType: data.skinType,
+        skinConcerns: data.skinConcerns,
+        sleepHours: Number(data.sleepHours),
+        sleepQuality: Number(data.sleepQuality),
+        waterHabit: data.waterHabit,
+        workoutFrequency: data.workoutFrequency,
+        dietPreference: data.dietPreference,
+        experience: data.experience,
+        faceShapeMode: state.shapeMode === 'manual' ? 'manual' : 'auto'
+      };
+      var latest = AppStore.latestScan && AppStore.latestScan();
+      var shape = state.shape || (state.scan && state.scan.faceShape) || (latest && latest.faceShape) || null;
+      if (shape) profile.faceShape = shape;
+      var scanToSave = state.scan && !state.scanSaved ? state.scan : null;
+      var result = AppStore.completeOnboarding({ profile: profile, scan: scanToSave });
+      if (!result || !result.ok) {
+        state.finishing = false;
+        $('continueBtn').disabled = false;
+        $('finishStatus').textContent = (result && result.error) || 'Your profile could not be saved. Check that this browser allows local storage.';
+        return;
+      }
+      state.finished = true;
+      if (draftTimer) { clearTimeout(draftTimer); draftTimer = null; }
+      location.href = './index.html';
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+    window.addEventListener('load', refreshIcons);
+  })();
+  </script>
+</body>
+</html>

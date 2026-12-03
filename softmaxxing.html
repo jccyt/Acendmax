@@ -39,18 +39,13 @@
         </div>
       </header>
 
-      <!-- Shape banner -->
-      <section class="face-banner animate-in" aria-labelledby="shapeBannerTitle">
+      <!-- Personalized profile -->
+      <section class="face-banner protocol-profile animate-in" aria-labelledby="profileTitle">
         <div class="face-banner-content">
-          <div class="eyebrow violet">Shape-matched direction</div>
-          <h2 class="face-banner-shape" id="shapeBannerTitle" style="margin-top:5px">No face shape saved</h2>
-          <p class="tiny" id="shapeBannerSub" style="margin-top:4px;max-width:540px">Run the AI scan for an automatic read, or set it yourself. Your choice drives the haircut, beard and eyewear recommendations below.</p>
-          <div class="face-banner-tags" id="shapeBannerTags">
-            <span class="badge badge-violet"><i data-lucide="sparkles"></i> Personalize</span>
-            <span class="badge badge-slate">Hair</span>
-            <span class="badge badge-slate">Facial hair</span>
-            <span class="badge badge-slate">Eyewear</span>
-          </div>
+          <div class="eyebrow violet">Your protocol</div>
+          <h2 class="face-banner-shape" id="profileTitle" style="margin-top:5px">Your profile</h2>
+          <p class="tiny" id="profileSub" style="margin-top:4px;max-width:580px">Loading your profile…</p>
+          <div class="face-banner-tags" id="profileChips"></div>
         </div>
         <div class="face-banner-actions">
           <label class="sr-only" for="shapeSelect">Face shape</label>
@@ -67,31 +62,64 @@
         </div>
       </section>
 
-      <div class="shape-rec-grid" id="shapeRecs"></div>
-
-      <!-- Habit tracker -->
-      <section class="panel panel-pad" aria-labelledby="habitTitle">
+      <!-- Personalized protocol -->
+      <section class="panel panel-pad protocol-wrap" aria-labelledby="protocolTitle">
         <div class="panel-head">
           <div>
-            <div class="panel-title"><i data-lucide="list-checks"></i> Daily protocol</div>
-            <div class="panel-desc" id="habitTitle">Morning, daytime and evening routines. Checks reset automatically at midnight.</div>
+            <div class="panel-title"><i data-lucide="sparkles"></i> <span id="protocolTitle">Personalized protocol</span></div>
+            <div class="panel-desc" id="protocolDesc">Generated from your profile, skin type, habits and latest scan. Updates automatically.</div>
           </div>
-          <div class="page-actions">
-            <span class="badge badge-violet" id="habitBadge">0 / 0</span>
-            <button class="btn btn-violet btn-sm" type="button" data-modal-open="habitModal"><i data-lucide="plus"></i> Add custom</button>
-          </div>
+          <span class="badge badge-slate"><i data-lucide="refresh-cw"></i> Auto-updating</span>
         </div>
 
-        <div class="flex items-center gap-3">
-          <div class="progress-track" style="flex:1"><div class="progress-fill violet" id="habitProgress" style="width:0%"></div></div>
-          <span class="tiny mono" id="habitCount">0%</span>
+        <div class="flex items-center gap-3" style="margin-top:14px">
+          <div class="progress-track" style="flex:1"><div class="progress-fill violet" id="protocolProgress" style="width:0%"></div></div>
+          <span class="tiny mono" id="protocolProgressText">0%</span>
         </div>
 
-        <div class="habit-columns" id="habitColumns" style="margin-top:14px"></div>
+        <div class="tabbar protocol-tabs" id="protocolTabs" role="tablist" aria-label="Personalized protocol">
+          <span class="tab-indicator" id="protocolTabIndicator" aria-hidden="true"></span>
+          <button class="tab-btn active" id="protocolTabToday" type="button" role="tab" aria-selected="true" aria-controls="protocolPanelToday" data-protocol-tab="today"><i data-lucide="sun"></i> <span class="tab-label-long">Today's Protocol</span><span class="tab-label-short">Today</span></button>
+          <button class="tab-btn" id="protocolTabSkincare" type="button" role="tab" aria-selected="false" aria-controls="protocolPanelSkincare" data-protocol-tab="skincare"><i data-lucide="droplet"></i> Skincare</button>
+          <button class="tab-btn" id="protocolTabHair" type="button" role="tab" aria-selected="false" aria-controls="protocolPanelHair" data-protocol-tab="hair"><i data-lucide="scissors"></i> <span class="tab-label-long">Hair &amp; Grooming</span><span class="tab-label-short">Hair</span></button>
+          <button class="tab-btn" id="protocolTabTraining" type="button" role="tab" aria-selected="false" aria-controls="protocolPanelTraining" data-protocol-tab="training"><i data-lucide="dumbbell"></i> <span class="tab-label-long">Training &amp; Body</span><span class="tab-label-short">Training</span></button>
+          <button class="tab-btn" id="protocolTabHabits" type="button" role="tab" aria-selected="false" aria-controls="protocolPanelHabits" data-protocol-tab="habits"><i data-lucide="list-checks"></i> Habits</button>
+        </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2" style="margin-top:14px">
-          <p class="tiny"><i data-lucide="flame" style="width:11px;height:11px;display:inline;color:var(--ochre);vertical-align:-1px"></i> Streak requires 80% of habits <em>and</em> 80% hydration in a day.</p>
-          <span class="badge badge-violet" id="streakBadge">0 day streak</span>
+        <div class="protocol-panels" id="protocolPanels" style="margin-top:16px">
+          <div class="protocol-panel is-active" id="protocolPanelToday" data-protocol-panel="today" role="tabpanel" aria-labelledby="protocolTabToday">
+            <div class="protocol-list" id="protocolTodayList"></div>
+          </div>
+          <div class="protocol-panel" id="protocolPanelSkincare" data-protocol-panel="skincare" role="tabpanel" aria-labelledby="protocolTabSkincare" hidden>
+            <div id="protocolSkincare"></div>
+          </div>
+          <div class="protocol-panel" id="protocolPanelHair" data-protocol-panel="hair" role="tabpanel" aria-labelledby="protocolTabHair" hidden>
+            <div id="protocolHair"></div>
+          </div>
+          <div class="protocol-panel" id="protocolPanelTraining" data-protocol-panel="training" role="tabpanel" aria-labelledby="protocolTabTraining" hidden>
+            <div id="protocolTraining"></div>
+          </div>
+          <div class="protocol-panel" id="protocolPanelHabits" data-protocol-panel="habits" role="tabpanel" aria-labelledby="protocolTabHabits" hidden>
+            <div class="panel-head" style="margin-bottom:10px">
+              <div>
+                <div class="panel-title"><i data-lucide="list-checks"></i> Custom habits</div>
+                <div class="panel-desc" id="habitTitle">Your personalized steps live in Today&rsquo;s Protocol. Add anything else you want to track here; custom checks reset at midnight.</div>
+              </div>
+              <div class="page-actions">
+                <span class="badge badge-violet" id="habitBadge">0 / 0</span>
+                <button class="btn btn-violet btn-sm" type="button" data-modal-open="habitModal"><i data-lucide="plus"></i> Add custom</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="progress-track" style="flex:1"><div class="progress-fill violet" id="habitProgress" style="width:0%"></div></div>
+              <span class="tiny mono" id="habitCount">0%</span>
+            </div>
+            <div class="habit-columns" id="habitColumns" style="margin-top:14px"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2" style="margin-top:14px">
+              <p class="tiny"><i data-lucide="flame" style="width:11px;height:11px;display:inline;color:var(--ochre);vertical-align:-1px"></i> Streak requires 80% of habits <em>and</em> 80% hydration in a day.</p>
+              <span class="badge badge-violet" id="streakBadge">0 day streak</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -129,6 +157,7 @@
                   <button type="button" data-skin="dry">Dry</button>
                   <button type="button" class="active" data-skin="combination">Combination</button>
                   <button type="button" data-skin="acne">Acne-prone</button>
+                  <button type="button" data-skin="sensitive">Sensitive</button>
                 </div>
                 <div class="routine-columns" id="routineOutput" style="margin-top:12px"></div>
                 <p class="tiny" style="margin-top:10px">Introduce one new active every 2–4 weeks. Patch-test behind the ear. If you use prescription retinoids or have a skin condition, follow your dermatologist's plan over anything here.</p>
@@ -370,123 +399,34 @@
   </div>
 
   <script src="./js/storage.js"></script>
+  <script src="./js/personalize.js"></script>
   <script src="./js/nav.js"></script>
   <script>
     (function () {
       'use strict';
 
-      var SHAPES = {
-        Oval: {
-          tagline: 'Balanced proportions',
-          hallmark: 'Balanced length-to-width with a gently tapered jaw.',
-          hairBest: 'Textured crop, side part, medium layers — most cuts work.',
-          hairAvoid: 'Heavy bowl fringe or styles that hide the whole forehead.',
-          beard: 'Light stubble or a short, shaped beard; keep the neckline crisp.',
-          glasses: 'Rectangular or wayfarer frames add structure without competing.'
-        },
-        Square: {
-          tagline: 'Strong, angular frame',
-          hallmark: 'Strong jaw and forehead of similar width, with a shorter midface.',
-          hairBest: 'Textured fringe, soft side part or layered crop to soften corners.',
-          hairAvoid: 'Flat-top or blunt straight bangs that emphasize the boxiness.',
-          beard: 'Short stubble with rounded edges; avoid a hard chinstrap.',
-          glasses: 'Round or oval thin frames soften a squared jaw.'
-        },
-        Rectangle: {
-          tagline: 'Long, straight frame',
-          hallmark: 'Long face with fairly straight sides and a strong jaw.',
-          hairBest: 'Side part or medium-length waves with width at the temples.',
-          hairAvoid: 'Tall quiffs or tight fades with height on top — they lengthen the face.',
-          beard: 'Fuller cheeks, short chin beard; avoid extending the chin line.',
-          glasses: 'Oversized or round frames with depth break the vertical length.'
-        },
-        Round: {
-          tagline: 'Soft, curved outline',
-          hallmark: 'Similar face length and width with soft jaw corners.',
-          hairBest: 'High fade, textured top, angular fringe or pompadour for verticality.',
-          hairAvoid: 'Bowl cuts, chin-length styles or volume at the sides.',
-          beard: 'Squared beard corners add structure; keep cheeks close.',
-          glasses: 'Angular, rectangular or geometric frames sharpen the outline.'
-        },
-        Heart: {
-          tagline: 'Wide top, tapered chin',
-          hallmark: 'Wider forehead and cheekbones tapering to a narrow chin.',
-          hairBest: 'Curtain fringe, side-swept layers or medium length to balance the forehead.',
-          hairAvoid: 'Slicked-back high volume or very tight sides with a tall top.',
-          beard: 'Light jaw and chin beard adds width to the lower third.',
-          glasses: 'Bottom-heavy or rimless frames draw the eye down.'
-        },
-        Diamond: {
-          tagline: 'Cheekbone-dominant',
-          hallmark: 'Cheekbones are the widest point; forehead and jaw are narrower.',
-          hairBest: 'Textured fringe or a side part with volume at the temples.',
-          hairAvoid: 'Slick-backs and overly tight sides that expose the cheek width.',
-          beard: 'Short beard with squared jaw corners and a low cheek line.',
-          glasses: 'Cat-eye, oval or browline frames widen the upper face.'
-        }
-      };
+      var SHAPES = {};
+      Object.keys(Personalize.SHAPES || {}).forEach(function (name) {
+        var shape = Personalize.SHAPES[name];
+        SHAPES[name] = {
+          tagline: shape.tagline,
+          hallmark: shape.hallmark,
+          hairBest: (shape.hairstyles || []).join(', '),
+          hairAvoid: shape.avoid,
+          beard: shape.beard,
+          glasses: shape.glasses
+        };
+      });
 
-      var ROUTINES = {
-        oily: {
-          label: 'Oily',
-          am: [
-            { t: 'Gel cleanser', d: 'Salicylic or gentle foaming cleanser. Do not strip until tight.' },
-            { t: 'Niacinamide 5–10%', d: 'Oil control and barrier support. Pat in, wait 60 seconds.' },
-            { t: 'Light gel moisturizer', d: 'Hydration without heavy occlusives.' },
-            { t: 'SPF 50 fluid', d: 'Oil-free, non-comedogenic. Two finger-lengths for the face and neck.' }
-          ],
-          pm: [
-            { t: 'Oil cleanse + gel cleanse', d: 'Remove sunscreen and sebum without scrubbing.' },
-            { t: 'Salicylic acid 2%', d: 'Three nights per week to start; do not stack with retinoids.' },
-            { t: 'Oil-free moisturizer', d: 'Look for glycerin and ceramides, not coconut oil.' }
-          ]
-        },
-        dry: {
-          label: 'Dry',
-          am: [
-            { t: 'Cream cleanser', d: 'Rinse with lukewarm water; skip foaming cleansers in winter.' },
-            { t: 'Hydrating toner', d: 'Apply to damp skin, then seal immediately.' },
-            { t: 'Vitamin C (optional)', d: 'Use a gentle derivative if L-ascorbic stings.' },
-            { t: 'Ceramide cream + SPF', d: 'A moisturizing SPF 50 beats a thin fluid.' }
-          ],
-          pm: [
-            { t: 'Balm cleanser', d: 'Massage 30 seconds, remove with a soft cloth.' },
-            { t: 'Hyaluronic serum on damp skin', d: 'Follow immediately with cream so it does not draw water out.' },
-            { t: 'Retinoid 2×/week', d: 'Buffer with moisturizer first if you are new to it.' },
-            { t: 'Ceramide cream + squalane', d: 'Seal the barrier; add petrolatum on very dry patches.' }
-          ]
-        },
-        combination: {
-          label: 'Combination',
-          am: [
-            { t: 'Gel cleanser', d: 'Focus on the T-zone; be gentle on the cheeks.' },
-            { t: 'Niacinamide serum', d: 'Balances oil where needed without drying the cheeks.' },
-            { t: 'Light moisturizer', d: 'Gel-cream texture; more on dry areas if needed.' },
-            { t: 'SPF 50', d: 'Every morning, even when cloudy.' }
-          ],
-          pm: [
-            { t: 'Double cleanse', d: 'Balm on makeup/SPF days, then a gentle gel.' },
-            { t: 'BHA on the T-zone', d: '2–3 nights per week; avoid the dry cheeks.' },
-            { t: 'Ceramide cream', d: 'Apply slightly thicker on dry areas.' },
-            { t: 'Retinoid 3×/week', d: 'On alternate nights from BHA. Moisturize after.' }
-          ]
-        },
-        acne: {
-          label: 'Acne-prone',
-          am: [
-            { t: 'Gentle salicylic cleanser', d: 'Do not scrub active breakouts.' },
-            { t: 'Azelaic acid or niacinamide', d: 'One active, not both, while your skin adjusts.' },
-            { t: 'Oil-free moisturizer', d: 'Barrier repair matters even with oily skin.' },
-            { t: 'Non-comedogenic SPF 50', d: 'Some filters can pill; test before a big day.' }
-          ],
-          pm: [
-            { t: 'Gentle cleanse', d: 'Remove sweat and sunscreen; avoid over-washing.' },
-            { t: 'Adapalene (or prescribed retinoid)', d: 'Pea-sized amount, whole face, 3 nights per week to start. Not with BP at the same time.' },
-            { t: 'Benzoyl peroxide spot treatment', d: 'Only on inflamed spots; it bleaches fabric.' },
-            { t: 'Moisturizer', d: 'If irritation is strong, pause the active and repair for a week.' }
-          ]
-        }
-      };
+      var ROUTINES = {};
+      Object.keys(Personalize.ROUTINES || {}).forEach(function (type) {
+        var routine = Personalize.ROUTINES[type];
+        ROUTINES[type] = {
+          label: (Personalize.SKIN_LABELS && Personalize.SKIN_LABELS[type]) || type,
+          am: (routine.am || []).map(function (step) { return { t: step.name, d: step.note }; }),
+          pm: (routine.pm || []).map(function (step) { return { t: step.name, d: step.note }; })
+        };
+      });
 
       var CONFLICTS = {
         'aha|retinol': ['warn', 'Same-night acids + retinoids stack exfoliation and cell turnover. Alternate nights and moisturize; do not chase a tingle.'],
@@ -565,46 +505,142 @@
         var $ = function (id) { return document.getElementById(id); };
         var esc = UI.escapeHtml;
 
-        /* ---------- face shape banner ---------- */
-        function renderShape() {
-          var profile = AppStore.get().profile;
-          var shape = profile.faceShape;
-          var mode = profile.faceShapeMode === 'manual' ? 'manual' : 'auto';
+        /* ---------- profile + personalized protocol ---------- */
+        var currentPlan = null;
+
+        function buildCurrentPlan() {
+          var data = AppStore.get();
+          return Personalize.buildPlan(data.profile, data.goals, AppStore.latestScan());
+        }
+
+        function renderProfile() {
+          var data = AppStore.get();
+          var profile = data.profile;
+          var plan = buildCurrentPlan();
+          currentPlan = plan;
           var latest = AppStore.latestScan();
           var autoShape = latest && latest.faceShape ? latest.faceShape : null;
-          var guide = shape ? SHAPES[shape] : null;
           var autoOption = $('shapeSelect').querySelector('option[value=""]');
           if (autoOption) autoOption.textContent = 'Auto' + (autoShape ? ': ' + autoShape : ': not set');
-          $('shapeSelect').value = mode === 'manual' ? (shape || '') : '';
-          $('hairShapeBadge').textContent = shape || 'All shapes';
-          if (guide) {
-            $('shapeBannerTitle').textContent = shape + ': ' + guide.tagline;
-            $('shapeBannerSub').textContent = guide.hallmark + ' Recommendations are heuristics — adapt them to your hair type and lifestyle.';
-            $('shapeBannerTags').innerHTML =
-              '<span class="badge badge-violet"><i data-lucide="sparkles"></i> ' + esc(shape) + ' protocol</span>' +
-              '<span class="badge">' + (mode === 'manual' ? 'Manual choice' : 'Auto from latest scan') + '</span>' +
-              '<span class="badge">Hair mapped</span><span class="badge">Beard mapped</span><span class="badge">Frames mapped</span>';
-            $('shapeRecs').innerHTML =
-              recCard('scissors', 'Hairstyle', 'Best: ' + guide.hairBest + ' Avoid: ' + guide.hairAvoid) +
-              recCard('user', 'Facial hair', guide.beard) +
-              recCard('glasses', 'Eyewear', guide.glasses);
-          } else {
-            $('shapeBannerTitle').textContent = 'No face shape saved';
-            $('shapeBannerSub').textContent = 'Run the AI scan for an automatic read, or pick your shape above. The choice drives the haircut, beard and eyewear guidance below.';
-            $('shapeBannerTags').innerHTML =
-              '<span class="badge badge-violet"><i data-lucide="sparkles"></i> Personalize</span>' +
-              '<span class="badge badge-slate">Hair</span><span class="badge badge-slate">Facial hair</span><span class="badge badge-slate">Eyewear</span>';
-            $('shapeRecs').innerHTML =
-              recCard('scissors', 'Hairstyle', 'Set a face shape to map cuts that balance your outline.') +
-              recCard('user', 'Facial hair', 'Length and neckline guidance appears once a shape is saved.') +
-              recCard('glasses', 'Eyewear', 'Frame shapes that complement your proportions appear here.') ;
-          }
-          renderHaircutChart(shape);
+          $('shapeSelect').value = profile.faceShapeMode === 'manual' ? (profile.faceShape || '') : '';
+          $('hairShapeBadge').textContent = plan.shape || 'All shapes';
+          $('profileTitle').textContent = 'Your profile';
+          var line = plan.shape ? plan.shape + ' shape · ' + plan.shapeTagline + '. ' : 'No face shape yet — run a scan or choose one above. ';
+          line += plan.skinLabel + ' skin · ' + plan.goalLabel + ' · ' + plan.experienceLabel + ' · ' + plan.workoutLabel + ' per week.';
+          if (plan.score != null) line += ' Latest scan ' + plan.score.toFixed(1) + '/10.';
+          $('profileSub').textContent = line;
+          $('profileChips').innerHTML =
+            '<span class="badge badge-violet"><i data-lucide="sparkles"></i> ' + esc(plan.shape ? plan.shape + ' shape' : 'Shape not set') + '</span>' +
+            '<span class="badge badge-slate">' + esc(plan.skinLabel) + ' skin</span>' +
+            '<span class="badge badge-slate">' + esc(plan.goalLabel) + '</span>' +
+            '<span class="badge badge-slate">' + esc(plan.workoutLabel) + ' training</span>' +
+            (plan.score != null ? '<span class="badge badge-cyan">Score ' + plan.score.toFixed(1) + '/10</span>' : '<span class="badge badge-slate">No scan yet</span>');
+          renderHaircutChart(plan.shape);
           UI.refreshIcons();
         }
-        function recCard(iconName, title, body) {
-          return '<div class="knowledge-card shape-rec"><div class="k-title"><i data-lucide="' + iconName + '"></i> ' + esc(title) + '</div><div class="k-body">' + esc(body) + '</div></div>';
+
+        function routineSteps(list) {
+          return (list || []).map(function (step, index) {
+            return '<div class="protocol-step"><span class="step-no">' + String(index + 1).padStart(2, '0') + '</span>' +
+              '<div><div class="step-title">' + esc(step.name) + '</div><div class="step-desc">' + esc(step.note) + '</div></div></div>';
+          }).join('');
         }
+
+        function renderProtocol() {
+          var plan = currentPlan || buildCurrentPlan();
+          currentPlan = plan;
+          AppStore.setProtocolPlan(plan.today.map(function (habit) { return habit.id; }));
+          var day = AppStore.get().today;
+          var done = plan.today.filter(function (habit) { return day.protocol && day.protocol[habit.id]; }).length;
+          var total = plan.today.length;
+          var pct = total ? Math.round((done / total) * 100) : 0;
+          $('protocolProgress').style.width = pct + '%';
+          $('protocolProgressText').textContent = pct + '%';
+          $('protocolBadge').textContent = pct + '% today';
+          $('protocolDesc').textContent = 'Generated from your ' + plan.skinLabel.toLowerCase() + ' skin, ' +
+            plan.goalLabel.toLowerCase() + ' goal and latest scan. Updates automatically when your profile or scan changes.';
+          var categoryLabels = { today: 'Daily', skincare: 'Skin', hair: 'Grooming', training: 'Training', habits: 'Habit' };
+          $('protocolTodayList').innerHTML = plan.today.length ? plan.today.map(function (habit, index) {
+            var isDone = !!(day.protocol && day.protocol[habit.id]);
+            return '<div class="protocol-habit' + (isDone ? ' is-done' : '') + '" data-protocol-id="' + esc(habit.id) + '" style="--i:' + index + '">' +
+              '<button class="habit-check protocol-check' + (isDone ? ' is-done' : '') + '" type="button" aria-pressed="' + isDone + '" aria-label="Toggle ' + esc(habit.title) + '"><i data-lucide="check"></i></button>' +
+              '<div class="protocol-habit-body"><div class="habit-name">' + esc(habit.title) + '</div>' +
+              '<div class="habit-why"><b>Why for you:</b> ' + esc(habit.why) + '</div>' +
+              '<div class="habit-meta"><span class="badge badge-slate">' + esc(habit.difficulty) + '</span><span class="badge badge-slate">' + esc(categoryLabels[habit.category] || 'Daily') + '</span></div></div></div>';
+          }).join('') : '<div class="empty-state"><b>Your protocol is being built.</b><p>Add a scan or complete your profile to generate steps.</p></div>';
+
+          var concernCards = plan.skincare.concerns.map(function (concern) {
+            return '<div class="knowledge-card"><div class="k-title"><i data-lucide="target"></i> ' + esc(concern.title) + '</div>' +
+              '<div class="k-body">' + esc(concern.body) + '</div><div class="protocol-why"><b>Why for you:</b> ' + esc(concern.why) + '</div></div>';
+          }).join('');
+          $('protocolSkincare').innerHTML =
+            '<div class="protocol-split">' +
+            '<div class="routine-card"><div class="panel-title" style="font-size:12px"><i data-lucide="sunrise"></i> Morning</div><div class="protocol-steps">' + routineSteps(plan.skincare.am) + '</div></div>' +
+            '<div class="routine-card"><div class="panel-title" style="font-size:12px"><i data-lucide="moon"></i> Evening</div><div class="protocol-steps">' + routineSteps(plan.skincare.pm) + '</div></div>' +
+            '</div>' +
+            (plan.skincare.sensitive ? '<div class="conflict-verdict safe" style="margin-top:10px"><b>Sensitive skin:</b> no harsh actives. Introduce one product at a time and pause anything that stings.</div>' : '') +
+            '<div class="knowledge-grid" style="margin-top:10px">' + concernCards + '</div>';
+
+          if (!plan.hair.hasShape) {
+            $('protocolHair').innerHTML =
+              '<div class="empty-state protocol-empty"><i data-lucide="scissors"></i><b>Set a face shape to unlock grooming.</b>' +
+              '<p>A scan or a manual shape gives you three cuts, a brow direction, beard length and frame shapes.</p>' +
+              '<div class="flex flex-wrap gap-2"><a class="btn btn-violet btn-sm" href="./face-analyzer.html"><i data-lucide="scan-face"></i> Run scan</a>' +
+              '<button class="btn btn-outline btn-sm" type="button" data-protocol-shape-jump>Choose shape</button></div></div>';
+          } else {
+            var styles = plan.hair.styles.map(function (style, index) {
+              return '<div class="protocol-style"><span class="step-no">' + String(index + 1).padStart(2, '0') + '</span><b>' + esc(style) + '</b></div>';
+            }).join('');
+            var article = /^[aeiou]/i.test(plan.shape) ? 'an' : 'a';
+            $('protocolHair').innerHTML =
+              '<div class="protocol-split">' +
+              '<div class="routine-card"><div class="panel-title" style="font-size:12px"><i data-lucide="scissors"></i> Three cuts for ' + article + ' ' + esc(plan.shape.toLowerCase()) + ' shape</div><div class="protocol-style-list">' + styles + '</div></div>' +
+              '<div class="protocol-stack">' +
+              '<div class="knowledge-card"><div class="k-title"><i data-lucide="eye"></i> Eyebrows</div><div class="k-body">' + esc(plan.hair.eyebrow) + '</div></div>' +
+              '<div class="knowledge-card"><div class="k-title"><i data-lucide="user"></i> Beard / stubble</div><div class="k-body">' + esc(plan.hair.beard) + '</div></div>' +
+              '<div class="knowledge-card"><div class="k-title"><i data-lucide="glasses"></i> Glasses frames</div><div class="k-body">' + esc(plan.hair.glasses) + '</div></div>' +
+              '</div></div>' +
+              '<div class="conflict-verdict warn" style="margin-top:10px"><b>Avoid:</b> ' + esc(plan.hair.avoid) + '</div>';
+          }
+
+          $('protocolTraining').innerHTML =
+            '<div class="protocol-split">' +
+            '<div class="routine-card"><div class="preview-kicker">Your split</div><h3 class="summary-title">' + esc(plan.training.split) + '</h3>' +
+            '<p class="tiny" style="margin-top:8px">' + esc(plan.training.focus) + '</p>' +
+            '<p class="tiny" style="margin-top:8px"><b>Cardio:</b> ' + esc(plan.training.cardio) + '</p></div>' +
+            '<div class="routine-card"><div class="preview-kicker">Why this fits</div><ul class="protocol-principles">' +
+            plan.training.principles.map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') +
+            '</ul><div class="protocol-tags"><span class="badge badge-slate">' + esc(plan.goalLabel) + '</span><span class="badge badge-slate">' + esc(plan.experienceLabel) + '</span><span class="badge badge-slate">' + esc(plan.workoutLabel) + '</span></div></div>' +
+            '</div>';
+          UI.refreshIcons();
+          positionProtocolIndicator();
+        }
+
+        function positionProtocolIndicator() {
+          var tabs = $('protocolTabs');
+          var active = tabs && tabs.querySelector('.tab-btn.active');
+          var indicator = $('protocolTabIndicator');
+          if (!tabs || !active || !indicator) return;
+          indicator.style.width = active.offsetWidth + 'px';
+          indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+        }
+
+        function activateProtocolTab(key) {
+          if (!document.querySelector('[data-protocol-panel="' + key + '"]')) return;
+          Array.prototype.forEach.call(document.querySelectorAll('#protocolTabs [data-protocol-tab]'), function (btn) {
+            var on = btn.getAttribute('data-protocol-tab') === key;
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('[data-protocol-panel]'), function (panel) {
+            var on = panel.getAttribute('data-protocol-panel') === key;
+            panel.hidden = !on;
+            panel.classList.toggle('is-active', on);
+          });
+          positionProtocolIndicator();
+          UI.refreshIcons();
+        }
+
         function renderHaircutChart(activeShape) {
           $('haircutChart').innerHTML = Object.keys(SHAPES).map(function (name) {
             var g = SHAPES[name];
@@ -624,16 +660,22 @@
         function renderHabits() {
           var all = AppStore.habits();
           var day = AppStore.get().today;
-          var stats = AppStore.habitStats();
-          var pct = Math.round(stats.pct);
-          $('habitBadge').textContent = stats.done + ' / ' + stats.total;
+          var done = all.filter(function (h) { return !!day.habits[h.id]; }).length;
+          var pct = all.length ? Math.round((done / all.length) * 100) : 0;
+          $('habitBadge').textContent = done + ' / ' + all.length;
           $('habitCount').textContent = pct + '%';
-          $('habitProgress').style.width = Math.min(100, stats.pct) + '%';
-          $('protocolBadge').textContent = pct + '% today';
+          $('habitProgress').style.width = pct + '%';
           var streak = AppStore.streak();
           $('streakBadge').textContent = streak.current + ' day streak';
+          if (!all.length) {
+            $('habitColumns').innerHTML = '<div class="protocol-empty" style="padding:18px"><b>No custom habits yet</b><p class="tiny" style="margin-top:4px">Your personalized steps live in <b>Today&rsquo;s Protocol</b>. Add a custom habit here if you want to track something else.</p></div>';
+            UI.refreshIcons();
+            return;
+          }
 
-          $('habitColumns').innerHTML = Object.keys(PERIODS).map(function (period) {
+          $('habitColumns').innerHTML = Object.keys(PERIODS).filter(function (period) {
+            return all.some(function (h) { return h.period === period; });
+          }).map(function (period) {
             var meta = PERIODS[period];
             var habits = all.filter(function (h) { return h.period === period; });
             var done = habits.filter(function (h) { return day.habits[h.id]; }).length;
@@ -757,6 +799,28 @@
             '<div class="season-meta"><span><b>Metals</b> ' + esc(data.metals) + '</span><span><b>Avoid</b> ' + esc(data.avoid) + '</span></div>' + neutralNote;
         }
 
+        /* ---------- personalized protocol events ---------- */
+        $('protocolTabs').addEventListener('click', function (event) {
+          var btn = event.target.closest('[data-protocol-tab]');
+          if (btn) activateProtocolTab(btn.getAttribute('data-protocol-tab'));
+        });
+        $('protocolTodayList').addEventListener('click', function (event) {
+          var check = event.target.closest('.protocol-check');
+          if (!check) return;
+          var row = check.closest('[data-protocol-id]');
+          if (!row) return;
+          var result = AppStore.toggleProtocol(row.getAttribute('data-protocol-id'));
+          if (!result.ok) UI.toast(result.error, 'error');
+        });
+        $('protocolHair').addEventListener('click', function (event) {
+          if (event.target.closest('[data-protocol-shape-jump]')) {
+            $('shapeSelect').focus();
+            $('shapeSelect').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+        window.addEventListener('resize', positionProtocolIndicator);
+        window.addEventListener('load', positionProtocolIndicator);
+
         /* ---------- modal + events ---------- */
         $('customHabitForm').addEventListener('submit', function (event) {
           event.preventDefault();
@@ -846,14 +910,16 @@
         });
 
         function renderAll() {
-          renderShape();
+          renderProfile();
+          renderProtocol();
           renderHabits();
           renderSkinType();
+          positionProtocolIndicator();
         }
 
         AppStore.subscribe(function (detail) {
           var type = detail && detail.type;
-          if (['habits', 'profile', 'face-shape', 'import', 'reset', 'external', 'rollover', 'scan', 'water'].indexOf(type) >= 0) renderAll();
+          if (['habits', 'profile', 'face-shape', 'protocol', 'protocol-plan', 'import', 'reset', 'external', 'rollover', 'scan', 'water'].indexOf(type) >= 0) renderAll();
         });
 
         renderAll();
