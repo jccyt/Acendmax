@@ -216,8 +216,15 @@
       scans: [],
       recentMeals: [],
       customHabits: [],
-      settings: { toastSounds: false, waterPresets: [250, 500, 750, 1000] }
+      settings: { toastSounds: false, waterPresets: [250, 500, 750, 1000], theme: 'light' }
     };
+  }
+  function sanitizeSettings(rawSettings, baseSettings) {
+    var merged = Object.assign({}, baseSettings, rawSettings && typeof rawSettings === 'object' ? rawSettings : {});
+    merged.theme = merged.theme === 'dark' ? 'dark' : 'light';
+    if (!Array.isArray(merged.waterPresets)) merged.waterPresets = baseSettings.waterPresets.slice();
+    merged.toastSounds = !!merged.toastSounds;
+    return merged;
   }
   function hasMeaningfulUsage(raw) {
     if (!raw || typeof raw !== 'object') return false;
@@ -446,7 +453,7 @@
           period: PERIODS.indexOf(h.period) >= 0 ? h.period : 'daytime'
         };
       }) : [],
-      settings: Object.assign({}, base.settings, raw.settings || {})
+      settings: sanitizeSettings(raw.settings, base.settings)
     };
     return state;
   }
@@ -1215,6 +1222,14 @@
     emit('import');
     return { ok: true, error: null };
   }
+  function updateSettings(patch) {
+    if (!patch || typeof patch !== 'object') return { ok: false, error: 'Nothing to update.' };
+    var next = Object.assign({}, state.settings, patch);
+    state.settings = sanitizeSettings(next, defaultState().settings);
+    if (!persist()) return persistFailed();
+    emit('settings');
+    return { ok: true, settings: deepClone(state.settings) };
+  }
   function resetAll() {
     var previous = state;
     state = defaultState();
@@ -1304,6 +1319,7 @@
     downloadBackup: downloadBackup,
     validateBackup: validateBackup,
     importData: importData,
+    updateSettings: updateSettings,
     resetAll: resetAll,
     subscribe: subscribe,
     formatDateLong: formatDateLong,

@@ -10,7 +10,8 @@
     { file: 'face-analyzer.html', label: 'Face Analyzer', short: 'Scan', icon: 'scan-face' },
     { file: 'softmaxxing.html', label: 'Softmaxxing', short: 'Glow', icon: 'sparkles' },
     { file: 'nutrition.html', label: 'Nutrition', short: 'Food', icon: 'apple' },
-    { file: 'health.html', label: 'Health and data', short: 'Health', icon: 'heart-pulse' }
+    { file: 'health.html', label: 'Health and data', short: 'Health', icon: 'heart-pulse' },
+    { file: 'settings.html', label: 'Settings', short: 'Settings', icon: 'settings' }
   ];
 
   function icon(name) { return '<i data-lucide="' + name + '"></i>'; }

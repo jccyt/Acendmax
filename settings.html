@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acendmax | Settings</title>
+  <meta name="description" content="Acendmax settings: light and dark mode, backup export and import, store availability, privacy policy, terms of use, refund policy, cookie policy, operator contact and licenses." />
+  <meta name="theme-color" content="#191d18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23191d18'/%3E%3Cpath d='M9 24V12l7-5 7 5v12' fill='none' stroke='%23fbfcf6' stroke-width='1.6'/%3E%3Cpath d='M13 24v-7h6v7' fill='none' stroke='%23cf4b2e' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="./js/theme.js"></script>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.js" defer></script>
+</head>
+<body>
+  <main class="app-main" id="mainContent">
+    <div class="page-container space-y-5">
+
+      <header class="page-head">
+        <div>
+          <div class="eyebrow"><span class="dot"></span> Preferences and legal</div>
+          <h1 class="page-title">Settings</h1>
+          <p class="page-sub">Choose how Acendmax looks, move your backup between devices, and read the policies that apply when you use the app.</p>
+        </div>
+        <div class="page-actions">
+          <span class="badge badge-emerald"><i data-lucide="shield-check"></i> Local-only data</span>
+          <span class="badge badge-cyan" id="modeBadge"><i data-lucide="sun"></i> Light mode</span>
+        </div>
+      </header>
+
+      <!-- Appearance -->
+      <section class="panel panel-pad" aria-labelledby="appearanceTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="palette"></i> <span id="appearanceTitle">Appearance</span></div>
+            <div class="panel-desc">Pick light or dark mode. Your choice is saved on this device and travels with your backup.</div>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title"><i data-lucide="moon"></i> Dark mode</div>
+            <p class="setting-desc">Turn the switch on for dark mode, or off for light mode. Every page uses the same setting.</p>
+          </div>
+          <div class="setting-control">
+            <span class="setting-state" id="themeState">Light</span>
+            <label class="switch">
+              <input type="checkbox" id="themeToggle" role="switch" aria-label="Dark mode" />
+              <span class="track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backup -->
+      <section class="panel panel-pad" aria-labelledby="backupTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="database"></i> <span id="backupTitle">Backup and restore</span></div>
+            <div class="panel-desc">Your data lives in this browser's localStorage. Export a JSON backup before clearing data or moving to a new device.</div>
+          </div>
+          <span class="badge badge-emerald"><i data-lucide="shield-check"></i> No uploads</span>
+        </div>
+
+        <div class="data-grid settings-data-grid">
+          <div class="data-action">
+            <span class="da-icon"><i data-lucide="download"></i></span>
+            <div>
+              <div class="da-title">Export backup</div>
+              <div class="da-desc">One JSON file with your profile, goals, history, custom habits, scans and settings.</div>
+              <button class="btn btn-outline btn-sm" type="button" data-export-backup><i data-lucide="download"></i> Download .json</button>
+            </div>
+          </div>
+          <div class="data-action">
+            <span class="da-icon"><i data-lucide="upload"></i></span>
+            <div>
+              <div class="da-title">Import backup</div>
+              <div class="da-desc">Checked before it replaces anything. Invalid files are rejected and your current data stays as it is.</div>
+              <button class="btn btn-outline btn-sm" type="button" id="importBtn"><i data-lucide="upload"></i> Choose .json</button>
+              <input type="file" id="importFile" accept=".json,application/json" class="sr-only" aria-label="Choose an Acendmax JSON backup" />
+            </div>
+          </div>
+        </div>
+
+        <div class="conflict-verdict danger" id="backupError" hidden style="margin-top:12px" role="alert"></div>
+        <p class="tiny" style="margin-top:12px">Import replaces everything stored in this browser. Export first if you want to keep the current copy.</p>
+      </section>
+
+      <!-- Stores -->
+      <section class="panel panel-pad" aria-labelledby="storeTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="store"></i> <span id="storeTitle">Where to get Acendmax</span></div>
+            <div class="panel-desc">Acendmax is sold only on Google Play and the Apple App Store.</div>
+          </div>
+          <span class="badge badge-amber"><i data-lucide="smartphone"></i> Store-only app</span>
+        </div>
+
+        <div class="disclaimer" style="margin-bottom:12px">
+          <i data-lucide="info"></i>
+          <span><strong style="color:var(--sage-deep);font-weight:600">Only two stores.</strong> Downloads, subscriptions and payments go through Google Play (Android) or the Apple App Store (iOS). There is no web checkout and no other store. Refunds and billing are handled by the store you bought from.</span>
+        </div>
+
+        <div class="store-grid">
+          <a class="store-card" href="https://play.google.com/store/apps" target="_blank" rel="noopener noreferrer">
+            <span class="store-icon"><i data-lucide="play"></i></span>
+            <div>
+              <div class="store-name">Google Play</div>
+              <div class="store-sub">Android phones and tablets</div>
+            </div>
+            <span class="store-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+          <a class="store-card" href="https://www.apple.com/app-store/" target="_blank" rel="noopener noreferrer">
+            <span class="store-icon"><i data-lucide="smartphone"></i></span>
+            <div>
+              <div class="store-name">Apple App Store</div>
+              <div class="store-sub">iPhone and iPad</div>
+            </div>
+            <span class="store-arrow"><i data-lucide="arrow-up-right"></i></span>
+          </a>
+        </div>
+        <p class="tiny" style="margin-top:10px">Search for Acendmax in each store. Google Play and the Apple App Store are the only official sources of the app.</p>
+      </section>
+
+      <!-- Policies -->
+      <section class="panel panel-pad" aria-labelledby="legalTitle">
+        <div class="panel-head">
+          <div>
+            <div class="panel-title"><i data-lucide="scale"></i> <span id="legalTitle">Policies and notices</span></div>
+            <div class="panel-desc">Last updated: December 26, 2026. Open each section to read it.</div>
+          </div>
+          <span class="badge badge-slate"><i data-lucide="file-text"></i> 6 documents</span>
+        </div>
+
+        <details class="accordion" id="privacy-policy">
+          <summary><i data-lucide="shield-check"></i> Privacy Policy <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <p>Acendmax is built to keep your data on your device. We do not collect, sell or share personal data.</p>
+            <div class="legal-heading">What stays on your device</div>
+            <p>Your profile numbers, goals, meals, water logs, habits, biometric check-ins, face shape, custom habits and scan summaries are saved in your browser's or app's local storage under <span class="mono">acendmax_appData_v1</span>. They are not sent to us or to any server we run.</p>
+            <div class="legal-heading">Camera and photos</div>
+            <p>Face photos are opened in memory and measured on your device with the on-device MediaPipe Face Landmarker model. Photos are not uploaded. A small scan thumbnail is saved locally only when you choose to keep a scan.</p>
+            <div class="legal-heading">No account, no tracking</div>
+            <p>There is no account, no analytics, no advertising identifier and no tracking pixel. We do not build a profile of you.</p>
+            <div class="legal-heading">Third-party requests</div>
+            <p>The app loads fonts, icons, chart code and the face model from public content networks (Google Fonts, Tailwind CDN, unpkg, jsDelivr and Google Cloud Storage). Those providers may receive standard technical data such as your IP address and browser or device type. They do not receive your logs or photos.</p>
+            <div class="legal-heading">Your choices</div>
+            <ul>
+              <li>Export a JSON backup at any time from Settings or Health &amp; data.</li>
+              <li>Import that backup on another device to move your data yourself.</li>
+              <li>Delete everything with Reset in Health &amp; data, or by clearing the app or site data.</li>
+            </ul>
+            <div class="legal-heading">Children</div>
+            <p>Acendmax is not directed to children under 13, and we do not knowingly collect data from children.</p>
+            <div class="legal-heading">Contact</div>
+            <p>Privacy questions: <a href="mailto:support@acendmax.com">support@acendmax.com</a>.</p>
+          </div>
+        </details>
+
+        <details class="accordion" id="terms-of-use">
+          <summary><i data-lucide="file-text"></i> Terms of Use <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <p>By downloading or using Acendmax, you agree to these Terms of Use.</p>
+            <div class="legal-heading">License</div>
+            <p>We give you a personal, non-exclusive, non-transferable, revocable license to use Acendmax for your own self-tracking. You may not copy, resell, reverse engineer or redistribute the app except where the law allows it.</p>
+            <div class="legal-heading">App store terms</div>
+            <p>Acendmax is sold only on Google Play and the Apple App Store. Your use of the app also follows the terms of the store you downloaded it from. For the Apple App Store, Apple is not a party to these terms, has no duty to provide maintenance or support, and is a third-party beneficiary of these terms.</p>
+            <div class="legal-heading">Not medical advice</div>
+            <p>Acendmax is a self-tracking tool. Calorie, protein and water targets are estimates. BMI and trend charts are descriptive, not diagnostic. Aesthetic scores measure geometric proportions; they are not an objective judgment of attractiveness or health. Nothing in the app is medical, dermatological, nutritional or psychological advice. Talk to a qualified professional for health decisions.</p>
+            <div class="legal-heading">Acceptable use</div>
+            <p>Do not use the app for unlawful purposes or in a way that harms the app or other people. You are responsible for the photos and data you add.</p>
+            <div class="legal-heading">No warranty and liability</div>
+            <p>The app is provided "as is" and "as available". To the extent the law allows, we make no warranties and are not liable for indirect or consequential loss, data loss or decisions made from the app's estimates. Keep a backup using Export backup. Mandatory rights in your country are not affected.</p>
+            <div class="legal-heading">Changes and contact</div>
+            <p>We may update these terms. The date above shows the latest version. Questions: <a href="mailto:support@acendmax.com">support@acendmax.com</a>.</p>
+          </div>
+        </details>
+
+        <details class="accordion" id="refund-policy">
+          <summary><i data-lucide="receipt-text"></i> Refund Policy <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <p>All purchases of Acendmax are handled by Google Play or the Apple App Store. We do not process payments and we do not hold your card or bank details.</p>
+            <div class="legal-heading">Request a refund</div>
+            <ul>
+              <li><strong>Google Play:</strong> open Google Play, go to your payments history or "Report a problem", and follow the refund steps for the purchase.</li>
+              <li><strong>Apple App Store:</strong> use "Report a Problem" at <a href="https://reportaproblem.apple.com" target="_blank" rel="noopener noreferrer">reportaproblem.apple.com</a> or your purchase history in the App Store.</li>
+            </ul>
+            <p>Refunds are decided by the store under its own policy and your local consumer law. We cannot issue a refund directly.</p>
+            <div class="legal-heading">Subscriptions</div>
+            <p>If Acendmax offers a subscription, you can cancel it in the store: Google Play under Payments &amp; subscriptions, or the App Store under subscriptions. Cancel before the renewal date to avoid the next charge.</p>
+            <div class="legal-heading">Wrong charge or no help from the store</div>
+            <p>If you believe a charge is wrong, or the store did not resolve your request, email <a href="mailto:support@acendmax.com">support@acendmax.com</a> with the store, order number and date. We will help you find the right route. This policy does not limit rights you have under local consumer law.</p>
+          </div>
+        </details>
+
+        <details class="accordion" id="cookie-policy">
+          <summary><i data-lucide="cookie"></i> Cookie Policy <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <p>Acendmax does not use cookies. It also does not use tracking pixels, advertising identifiers or analytics.</p>
+            <div class="legal-heading">Local storage is not a cookie</div>
+            <p>The app saves your data in local storage on your device, under <span class="mono">acendmax_appData_v1</span>. Local storage stays on your device and is never sent with web requests. It is used only to keep your profile, logs, scans and settings between visits.</p>
+            <div class="legal-heading">Third-party requests</div>
+            <p>To show fonts, icons and charts, and to load the on-device face model, the app requests files from public content networks (Google Fonts, Tailwind CDN, unpkg, jsDelivr and Google Cloud Storage). Your device sends the technical request needed to fetch those files, including your IP address. Those providers may log it under their own policies. They do not receive your app data.</p>
+            <div class="legal-heading">Your control</div>
+            <p>Because the app sets no cookies, there is no cookie banner. You can delete local storage at any time with Reset in Health &amp; data or through your browser or device settings. Export a backup first if you want to keep it.</p>
+            <div class="legal-heading">Contact</div>
+            <p>Questions about this policy: <a href="mailto:support@acendmax.com">support@acendmax.com</a>.</p>
+          </div>
+        </details>
+
+        <details class="accordion" id="operator-contact">
+          <summary><i data-lucide="mail"></i> Operator and Contact <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <div class="legal-heading">Operator</div>
+            <p>Acendmax ("we", "us", "our") is the operator of the app and the publisher listed on the Google Play and Apple App Store listings.</p>
+            <div class="legal-heading">Contact</div>
+            <ul>
+              <li>Support, privacy and legal questions: <a href="mailto:support@acendmax.com">support@acendmax.com</a></li>
+              <li>We aim to reply within 2 business days.</li>
+            </ul>
+            <div class="legal-heading">Store relationship</div>
+            <p>Acendmax is sold only on Google Play and the Apple App Store. We are not affiliated with, sponsored by or endorsed by Google or Apple. Billing and refunds are handled by the store you bought from.</p>
+          </div>
+        </details>
+
+        <details class="accordion" id="licenses-notices">
+          <summary><i data-lucide="code"></i> Licenses and Notices <i data-lucide="chevron-down" class="acc-chevron"></i></summary>
+          <div class="accordion-body legal-body">
+            <p>Acendmax app code, design and content: © 2026 Acendmax. All rights reserved.</p>
+            <div class="legal-heading">Open-source software and assets</div>
+            <ul>
+              <li><strong>Lucide icons</strong> — ISC License, © Lucide Contributors.</li>
+              <li><strong>Chart.js</strong> — MIT License, © Chart.js Contributors.</li>
+              <li><strong>MediaPipe Tasks Vision and Face Landmarker model</strong> — Apache License 2.0, © Google LLC.</li>
+              <li><strong>Tailwind CSS</strong> — MIT License, © Tailwind Labs, Inc.</li>
+              <li><strong>Archivo, Instrument Serif and JetBrains Mono fonts</strong> — SIL Open Font License 1.1, © their authors.</li>
+            </ul>
+            <div class="legal-heading">Delivery networks</div>
+            <p>Fonts, icons, chart code and the face model are delivered by Google Fonts, unpkg, jsDelivr and Google Cloud Storage under their own terms.</p>
+            <div class="legal-heading">Trademarks and notices</div>
+            <p>Google Play and Android are trademarks of Google LLC. Apple, App Store, iPhone, iPad and iOS are trademarks of Apple Inc. Acendmax is not affiliated with or endorsed by Google or Apple. Aesthetic scores, BMI and targets are estimates for self-tracking and are not medical advice.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p class="tiny">Acendmax is a self-tracking instrument. Geometric scores are not an objective judgment of attractiveness.</p>
+        <p class="tiny">Sold only on Google Play and the Apple App Store.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="./js/storage.js"></script>
+  <script src="./js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!window.AppStore) return;
+      var $ = function (id) { return document.getElementById(id); };
+
+      function paintTheme() {
+        var dark = window.AppTheme ? AppTheme.get() === 'dark' : false;
+        $('themeToggle').checked = dark;
+        $('themeState').textContent = dark ? 'Dark' : 'Light';
+        $('modeBadge').innerHTML = '<i data-lucide="' + (dark ? 'moon' : 'sun') + '"></i> ' + (dark ? 'Dark mode' : 'Light mode');
+        UI.refreshIcons();
+      }
+
+      $('themeToggle').addEventListener('change', function () {
+        var mode = $('themeToggle').checked ? 'dark' : 'light';
+        if (window.AppTheme) AppTheme.set(mode);
+        else AppStore.updateSettings({ theme: mode });
+        paintTheme();
+        UI.toast(mode === 'dark' ? 'Dark mode is on.' : 'Light mode is on.', 'success', 'Appearance updated');
+      });
+
+      AppStore.subscribe(function (detail) {
+        if (detail && detail.type === 'settings') paintTheme();
+      });
+      paintTheme();
+
+      /* ---------- import backup ---------- */
+      function showBackupError(message) {
+        $('backupError').hidden = false;
+        $('backupError').textContent = message;
+      }
+
+      $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+      $('importFile').addEventListener('change', function () {
+        var input = $('importFile');
+        var file = input.files && input.files[0];
+        input.value = '';
+        if (!file) return;
+        if (file.size > 8 * 1024 * 1024) {
+          var tooBig = 'That backup is larger than 8 MB. Acendmax backups are normally a few hundred KB.';
+          showBackupError(tooBig);
+          UI.toast(tooBig, 'error', 'Import rejected');
+          return;
+        }
+        file.text().then(function (text) {
+          var parsed;
+          try {
+            parsed = JSON.parse(text);
+          } catch (e) {
+            throw new Error('This file is not valid JSON. Choose the .json file exported by Acendmax.');
+          }
+          var info;
+          try {
+            info = AppStore.validateBackup(parsed);
+          } catch (e) {
+            throw new Error(e.message || 'This does not look like an Acendmax backup.');
+          }
+          return UI.confirm({
+            title: 'Replace current data?',
+            message: info.days + ' archived days, ' + info.scans + ' saved scans and ' + info.customHabits + ' custom habits will be imported. This replaces everything currently stored in this browser.',
+            confirmText: 'Import & replace',
+            danger: true
+          }).then(function (confirmed) {
+            if (!confirmed) return;
+            var result = AppStore.importData(parsed);
+            if (!result.ok) {
+              showBackupError(result.error || 'The backup could not be written to localStorage.');
+              UI.toast(result.error || 'Import failed while saving.', 'error', 'Import failed');
+              return;
+            }
+            $('backupError').hidden = true;
+            UI.toast('Backup imported. Reloading with your restored data.', 'success', 'Import complete');
+            setTimeout(function () { window.location.reload(); }, 900);
+          });
+        }).catch(function (error) {
+          var message = (error && error.message) || 'The backup could not be read.';
+          showBackupError(message);
+          UI.toast(message, 'error', 'Import rejected');
+        });
+      });
+
+      UI.refreshIcons();
+    });
+  </script>
+</body>
+</html>
